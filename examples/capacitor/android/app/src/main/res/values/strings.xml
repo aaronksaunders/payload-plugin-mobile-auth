@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mobile Auth</string>
+    <string name="title_activity_main">Mobile Auth</string>
+    <string name="package_name">dev.payloadmobileauth.demo</string>
+    <string name="custom_url_scheme">dev.payloadmobileauth.demo</string>
+</resources>

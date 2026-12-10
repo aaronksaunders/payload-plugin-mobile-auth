@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Mobile Auth Expo",
+    "slug": "mobile-auth-expo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["ios", "android"],
+    "ios": {
+      "bundleIdentifier": "dev.payloadmobileauth.expo",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "dev.payloadmobileauth.expo"
+    },
+    "plugins": [
+      ["expo-secure-store", { "faceIDPermission": "Unlock your notes" }],
+      ["expo-local-authentication", { "faceIDPermission": "Unlock your notes" }]
+    ]
+  }
+}
