@@ -35,8 +35,26 @@ A Payload 3 plugin that gives mobile apps long-lived, revocable sign-in with rot
 | --- | --- |
 | Payload | `^3.94.0` (tested with 3.94.2) |
 | Node.js | 20.9 or later (tested with 22) |
-| Database | Tested with SQLite. Postgres and MongoDB are untested |
+| Database | SQLite, PostgreSQL and MongoDB ([details](#databases)) |
 | Mobile app | Any app that can send HTTP requests. The included adapter targets Capacitor 9; for Expo, copy the [adapter below](#expo-react-native) (tried with Expo SDK 58) |
+
+### Databases
+
+The test suite passes on each of these, with the official Payload adapters at 3.94.2:
+
+| Database | Adapter | Tested with | Database transactions |
+| --- | --- | --- | --- |
+| SQLite | `@payloadcms/db-sqlite` | Local file | None by default |
+| PostgreSQL | `@payloadcms/db-postgres` | PostgreSQL 14 and 17 | Yes |
+| MongoDB, replica set | `@payloadcms/db-mongodb` | MongoDB 8.0 | Yes |
+| MongoDB, standalone | `@payloadcms/db-mongodb` | MongoDB 8.0 | None |
+
+The plugin needs no database-specific setup, and does not require transactions: refresh tokens are rotated with a single conditional update.
+
+**MongoDB:** Payload uses transactions only when the connection string contains `replicaSet=`. With them, two requests that write the same session at the same moment can collide, and MongoDB aborts one with a write conflict, which returns `500`:
+
+- A refresh that loses can simply be retried (the included client does).
+- A logout, session revoke or password change that loses changes nothing and has to be repeated. The included client's `logout()` signs out locally whatever the server answers, so in that case the session stays valid on the server until it expires or is revoked.
 
 ## Installation
 
@@ -479,10 +497,11 @@ To report a vulnerability, see [SECURITY.md](https://github.com/aaronksaunders/p
 
 ## Limitations
 
-- **Postgres and MongoDB are untested.** The test suite runs on SQLite.
 - **Only Capacitor and Expo (React Native) have been run,** on simulators and emulators. No physical devices or release builds have been tried. The Expo example, with an `expo-secure-store` adapter, was run in Expo Go on an iOS 26.5 simulator and an Android 13 emulator: sign-in, notes, session restore, refresh and sign-out on both; token replay and remote revoke on iOS only. Other frameworks need their own storage adapter and are untested, as are native apps calling the HTTP endpoints directly.
 - **The default rate limiter is per process.** With several instances or serverless, provide `rateLimit.store`.
-- **Several server processes need database transactions.** The default SQLite adapter has none, so concurrent refreshes are only serialized within one process.
+- **Several server processes** share no lock: concurrent refreshes are only serialized within one process. Between processes, the conditional update stops a double rotation and stops a refresh from undoing a revocation. This is tested by simulating separate processes inside one test run, not with several servers.
+- **Leave SQLite `transactionOptions` unset** (the default). With it set, a logout that arrives while a refresh is in progress fails with `SQLITE_BUSY`, and later refreshes in the same process can answer `401`.
+- **MongoDB with a replica set** can answer `500` when requests for the same session collide ([details](#databases)).
 - **Login rate limiting is per email** when no client IP is available (the default on Next.js). Set `rateLimit.trustProxy` behind a trusted proxy to limit per IP.
 - A client that loses a refresh response and retries after the grace window has to sign in again.
 
@@ -498,8 +517,25 @@ pnpm dev                       # http://localhost:3000/admin
 
 pnpm typecheck
 pnpm build
-pnpm test                      # plugin and client tests; no services needed
+pnpm test                      # plugin and client tests on SQLite; no services needed
 ```
+
+To run the same tests on PostgreSQL or MongoDB, point them at a throwaway server. Each test creates its own `mobile_auth_test_*` database and drops it afterwards.
+
+```sh
+# PostgreSQL
+docker run -d --rm --name mobile-auth-pg -e POSTGRES_PASSWORD=postgres -p 127.0.0.1:54329:5432 postgres:17
+TEST_DB=postgres TEST_POSTGRES_URL=postgres://postgres:postgres@127.0.0.1:54329/postgres pnpm test
+
+# MongoDB, as a one-node replica set
+docker run -d --rm --name mobile-auth-mongo -p 127.0.0.1:27019:27017 mongo:8.0 --replSet rs0
+docker exec mobile-auth-mongo mongosh --quiet --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"localhost:27017"}]})'
+TEST_DB=mongodb TEST_MONGODB_URL='mongodb://127.0.0.1:27019/?replicaSet=rs0&directConnection=true' pnpm test
+
+docker stop mobile-auth-pg mobile-auth-mongo
+```
+
+Leave `replicaSet=rs0` out of the URL to test MongoDB without transactions.
 
 See [CONTRIBUTING.md](https://github.com/aaronksaunders/payload-plugin-mobile-auth/blob/main/CONTRIBUTING.md).
 

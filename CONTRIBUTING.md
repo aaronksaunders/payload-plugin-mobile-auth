@@ -23,6 +23,8 @@ pnpm dev
 pnpm typecheck && pnpm build && pnpm test
 ```
 
+For changes that touch the database, also run the tests on PostgreSQL and MongoDB (see [Development](./README.md#development)); CI runs all three.
+
 Add a test for behavior you change. After adding or renaming an admin component, run `pnpm generate:importmap`.
 
 ## Releasing

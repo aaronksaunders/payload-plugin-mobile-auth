@@ -352,7 +352,8 @@ describe('checkSessionOnEachRequest', () => {
 describe('Payload session left by payload.login', () => {
   it('user.sessions does not grow across repeated mobile logins, and other Payload sessions are kept', async () => {
     const S = await up({ key: 'orphan-sessions', plugin: { rateLimit: false } })
-    const read = async () => ((await S.payload.findByID({ collection: 'users', id: 1, depth: 0, overrideAccess: true, showHiddenFields: true } as any)) as any).sessions ?? []
+    const userId = (await S.payload.find({ collection: 'users', depth: 0 })).docs[0]!.id
+    const read = async () => ((await S.payload.findByID({ collection: 'users', id: userId, depth: 0, overrideAccess: true, showHiddenFields: true } as any)) as any).sessions ?? []
     // a genuine Payload (web/admin) session must survive
     await S.payload.login({ collection: 'users', data: { email: EMAIL, password: PASSWORD } })
     const before = (await read()).length

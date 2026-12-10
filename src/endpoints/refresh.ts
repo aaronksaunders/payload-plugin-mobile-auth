@@ -12,7 +12,8 @@ type Outcome = { kind: 'ok'; userId: string | number; count: number; mode: 'rota
 /**
  * Core refresh transition. Exported so tests / property models can drive it directly.
  * Guards, in order: per-session in-process lock, DB transaction when the adapter has one,
- * and a conditional update on refreshCount so a double rotation cannot commit.
+ * and an atomic conditional update on refreshCount and revokedAt, so a double rotation cannot
+ * commit and a rotation cannot undo a revocation.
  */
 export async function redeemRefresh(
   payload: Payload,
@@ -21,8 +22,8 @@ export async function redeemRefresh(
   tokenPayload: RefreshPayload,
 ): Promise<Outcome> {
   const slug = opts.sessionsSlug
-  return withLock(`${slug}:${tokenPayload.sid}`, async () => {
-    const { result } = await withTransaction(payload, async (txReq) => {
+  const attempt = async () => {
+    const { result } = await withTransaction<Outcome | 'conflict'>(payload, async (txReq) => {
       const now = opts.now()
       const session = await findSession(payload, slug, tokenPayload.sid, txReq)
       // The row must be the one this token was issued for (ids can be reused). Not ours: refuse, never revoke.
@@ -37,23 +38,32 @@ export async function redeemRefresh(
       if (decision === 'grace') {
         return { kind: 'ok', userId: ref.id, count: session.refreshCount, mode: 'grace' } as Outcome
       }
-      // rotate: conditional update guards against a concurrent rotation of the same count
-      const res: any = await payload.update({
+      // rotate: one conditional UPDATE that writes only these columns. Not payload.update(), which reads the row
+      // and writes all of it back, undoing a logout or revoke committed in between.
+      const rotated = await payload.db.updateOne({
         collection: slug as never,
-        where: { and: [{ id: { equals: session.id } }, { refreshCount: { equals: session.refreshCount } }, { revokedAt: { exists: false } }] } as never,
+        where: { and: [{ id: { equals: session.id } }, { refreshCount: { equals: session.refreshCount } }, { revokedAt: { exists: false } }] },
         data: {
           refreshCount: session.refreshCount + 1,
           refreshedAt: new Date(now).toISOString(),
           expiresAt: new Date(now + opts.refreshTokenExpiration * 1000).toISOString(),
-        } as never,
-        overrideAccess: true,
-        depth: 0,
-        req: txReq as never,
+          updatedAt: new Date().toISOString(),
+        },
+        options: { atomic: true }, // SQL adapters otherwise select first, then update; MongoDB is always atomic
+        req: txReq,
       })
-      if (!res?.docs?.length) return { kind: 'fail' } as Outcome
+      if (!rotated) return 'conflict'
       return { kind: 'ok', userId: ref.id, count: session.refreshCount + 1, mode: 'rotate' } as Outcome
     })
     return result
+  }
+  return withLock(`${slug}:${tokenPayload.sid}`, async () => {
+    // A conflict means the row changed after it was read (another server process rotated it, or it was revoked):
+    // decide again on the fresh row, which gives the grace answer or a refusal.
+    const first = await attempt()
+    if (first !== 'conflict') return first
+    const second = await attempt()
+    return second === 'conflict' ? { kind: 'fail' } : second
   })
 }
 

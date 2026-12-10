@@ -3,6 +3,7 @@ import { encryptRefreshToken, decryptRefreshToken } from '../src/crypto/refreshT
 import { deriveKeys } from '../src/crypto/keys.js'
 import { bearer, boot, createUser, EMAIL, EMAIL_B, SECRET, flipByte, loginAs, PASSWORD, sessionsOf, type Ctx } from './helpers.js'
 import { GENERIC_401_BODY } from '../src/errors.js'
+import { changeSessionId, clearBindingIds, prepareIdReuse } from './db.js'
 
 const ctxs: Ctx[] = []
 const up = async (o: Parameters<typeof boot>[0]) => {
@@ -133,12 +134,15 @@ describe('refresh token is bound to its session row', () => {
     const a = (await H.login()).json
     const aSid = String((await sessionsOf(H))[0].id)
     await H.payload.delete({ collection: 'mobile-sessions' as never, id: aSid, overrideAccess: true })
+    await prepareIdReuse(H.payload, aSid)
     const b = (await loginAs(H, EMAIL_B)).json
     const rows = await sessionsOf(H)
     expect(rows.length).toBe(1)
+    let bToken = b.refreshToken as string
     if (String(rows[0].id) !== aSid) {
-      // adapter did not reuse the id: force the collision the attack relies on
-      await (H.payload.db as any).drizzle.$client.execute({ sql: 'UPDATE mobile_sessions SET id = ? WHERE id = ?', args: [Number(aSid), rows[0].id] })
+      // adapter did not reuse the id: force the collision the attack relies on, and re-issue B's token for the new id
+      await changeSessionId(H.payload, rows[0].id, aSid)
+      bToken = encryptRefreshToken(keys.refresh, { ...decryptRefreshToken(keys.refresh, bToken)!, sid: aSid })
     }
     const row = (await sessionsOf(H))[0]
     expect(String(row.id)).toBe(aSid)
@@ -148,7 +152,7 @@ describe('refresh token is bound to its session row', () => {
     expect(after.revokedAt).toBeFalsy()
     expect(after.refreshCount).toBe(0)
     // B's own token still works
-    expect((await H.call('post', '/users/mobile/refresh', { body: { refreshToken: b.refreshToken } })).status).toBe(200)
+    expect((await H.call('post', '/users/mobile/refresh', { body: { refreshToken: bToken } })).status).toBe(200)
   })
 
   it('a token with the right key but a wrong binding gets 401 and the session is not revoked', async () => {
@@ -168,7 +172,7 @@ describe('refresh token is bound to its session row', () => {
     const H = await up({ key: 'hd-bind3', plugin: { rateLimit: false } })
     const a = (await H.login()).json
     gen(await H.call('post', '/users/mobile/refresh', { body: { refreshToken: 'v1.' + a.refreshToken.slice(3) } }))
-    await (H.payload.db as any).drizzle.$client.execute({ sql: 'UPDATE mobile_sessions SET binding_id = NULL' })
+    await clearBindingIds(H.payload)
     gen(await H.call('post', '/users/mobile/refresh', { body: { refreshToken: a.refreshToken } }))
     expect((await sessionsOf(H))[0].revokedAt).toBeFalsy()
   })

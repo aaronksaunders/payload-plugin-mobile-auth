@@ -5,6 +5,7 @@ import { GENERIC_401_BODY } from '../src/errors.js'
 import { deriveKeys } from '../src/crypto/keys.js'
 import { decryptRefreshToken } from '../src/crypto/refreshToken.js'
 import { SECRET } from './helpers.js'
+import { expectsTransactions, TEST_DB } from './db.js'
 const dec = (t: string) => {
   const r = decryptRefreshToken(deriveKeys(SECRET).refresh, t)
   if (!r) throw new Error('refresh token did not decrypt with the HKDF key')
@@ -181,13 +182,13 @@ describe('c. refresh rotation (fresh server, fresh user)', () => {
   })
 })
 
-describe('d. SQLite transactions', () => {
-  it('reports whether the SQLite adapter gives a transaction (default config)', async () => {
+describe('d. database transactions', () => {
+  it('the adapter gives a transaction exactly when expected (default config)', async () => {
     const id = await A.payload.db.beginTransaction()
     // eslint-disable-next-line no-console
-    console.log(`[note] sqlite default beginTransaction() => ${id === null ? 'null (no transaction)' : 'id ' + String(id)}`)
+    console.log(`[note] ${TEST_DB} default beginTransaction() => ${id === null ? 'null (no transaction)' : 'id ' + String(id)}`)
     if (id) await A.payload.db.rollbackTransaction(id)
-    expect(id === null || typeof id === 'string').toBe(true)
+    expect(id !== null).toBe(expectsTransactions())
   })
 })
 

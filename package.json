@@ -101,6 +101,8 @@
     "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.0.0",
     "@capacitor/device": "^9.0.2",
+    "@payloadcms/db-mongodb": "3.94.2",
+    "@payloadcms/db-postgres": "3.94.2",
     "@payloadcms/db-sqlite": "3.94.2",
     "@payloadcms/next": "3.94.2",
     "@payloadcms/ui": "3.94.2",

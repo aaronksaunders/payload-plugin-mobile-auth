@@ -1,9 +1,6 @@
-import { mkdtempSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { buildConfig, getPayload, handleEndpoints, type Payload } from 'payload'
 import { mobileAuth, type MobileAuthOptions } from '../src/index.js'
+import { dropDatabaseOnDestroy, testAdapter } from './db.js'
 
 // Payload skips the dev schema push when a previous instance in this process had the same schema; each test DB is fresh.
 process.env.PAYLOAD_FORCE_DRIZZLE_PUSH = 'true'
@@ -21,16 +18,16 @@ export type Ctx = {
 }
 
 export async function boot(opts: { plugin?: MobileAuthOptions | false; key: string; transactionOptions?: any }): Promise<Ctx> {
-  const dir = mkdtempSync(join(tmpdir(), 'mobile-auth-'))
   const clock = { t: Date.parse('2026-12-07T12:00:00Z') }
   const config = await buildConfig({
     secret: SECRET,
     typescript: { autoGenerate: false },
-    db: sqliteAdapter({ client: { url: `file:${join(dir, 'test.db')}` }, ...(opts.transactionOptions ? { transactionOptions: opts.transactionOptions } : {}) }),
+    db: testAdapter(opts.transactionOptions),
     collections: [{ slug: 'users', auth: { maxLoginAttempts: 5, lockTime: 600000 }, fields: [] }],
     plugins: opts.plugin === false ? [] : [mobileAuth({ now: () => clock.t, ...(opts.plugin ?? {}) })],
   })
   const payload = await getPayload({ config, key: opts.key })
+  dropDatabaseOnDestroy(payload)
   // schema push can lag behind getPayload() when a real SQLite transaction mode is on: retry briefly
   for (let i = 0; ; i++) {
     try {
