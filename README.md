@@ -399,7 +399,7 @@ To report a vulnerability, see [SECURITY.md](https://github.com/aaronksaunders/p
 ## Limitations
 
 - **Postgres and MongoDB are untested.** The test suite runs on SQLite.
-- **Capacitor is the only client platform that has been run,** on an iOS simulator and an Android emulator. Using the JavaScript client with another framework needs your own storage adapter and is untested. Native apps calling the HTTP endpoints directly have not been tried.
+- **Only Capacitor and Expo (React Native) have been run,** on simulators and emulators. No physical devices or release builds have been tried. The Expo example, with an `expo-secure-store` adapter, was run in Expo Go on an iOS 26.5 simulator and an Android 13 emulator: sign-in, notes, session restore, refresh and sign-out on both; token replay and remote revoke on iOS only. Other frameworks need their own storage adapter and are untested, as are native apps calling the HTTP endpoints directly.
 - **The default rate limiter is per process.** With several instances or serverless, provide `rateLimit.store`.
 - **Several server processes need database transactions.** The default SQLite adapter has none, so concurrent refreshes are only serialized within one process.
 - **Login rate limiting is per email** when no client IP is available (the default on Next.js). Set `rateLimit.trustProxy` behind a trusted proxy to limit per IP.
