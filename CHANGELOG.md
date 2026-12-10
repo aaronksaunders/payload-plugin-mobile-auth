@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+Documentation only; no code changes.
+
+- README: Expo (React Native) setup section with a secure storage adapter; `expo` added to the package keywords
+
 ## 0.1.1
 
 Documentation only; no code changes.

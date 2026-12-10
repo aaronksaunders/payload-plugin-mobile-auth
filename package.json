@@ -1,6 +1,6 @@
 {
   "name": "payload-plugin-mobile-auth",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Secure mobile auth for Payload CMS. Works with any mobile app.",
   "license": "MIT",
   "author": "Aaron Saunders",
@@ -13,6 +13,7 @@
     "jwt",
     "mobile",
     "capacitor",
+    "expo",
     "react-native",
     "flutter",
     "ios",
