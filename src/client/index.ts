@@ -26,7 +26,7 @@ export interface MobileAuthClientOptions {
   now?: () => number
   /** Seconds before exp to refresh proactively. Default 60. */
   refreshLeewaySeconds?: number
-  /** Optional hook to subscribe to app resume (the Capacitor adapter wires @capacitor/app). Returns an unsubscribe. */
+  /** Optional hook to subscribe to app resume (for example Capacitor's App state or React Native's AppState). Returns an unsubscribe. */
   onResume?: (cb: () => void) => () => void
   /** Allow a non-local http:// baseUrl, which is otherwise refused. Default false. */
   allowInsecureHttp?: boolean

@@ -18,7 +18,7 @@ vi.mock('@aparajita/capacitor-secure-storage', () => ({
 
 describe('capacitorSecureStorage', () => {
   it('round-trips the refresh token byte-for-byte (no JSON quotes)', async () => {
-    const { capacitorSecureStorage } = await import('../../src/client/capacitor.js')
+    const { capacitorSecureStorage } = await import('./capacitor')
     const s = capacitorSecureStorage()
     const token = 'v1.AbC-_123xyz'
     await s.set('mobileAuth.refreshToken', token)

@@ -1,8 +1,8 @@
-import type { DeviceInfo, TokenStorage } from './index.js'
+import type { DeviceInfo, TokenStorage } from 'payload-plugin-mobile-auth/client'
 
 /**
- * Capacitor adapters (optional peers: @aparajita/capacitor-secure-storage, @capacitor/app, @capacitor/device).
- * Imported dynamically so apps that do not use them never load them.
+ * Capacitor adapters for payload-plugin-mobile-auth. Copy this file into your app and install:
+ *   @aparajita/capacitor-secure-storage @capacitor/app @capacitor/device
  */
 
 export interface CapacitorSecureStorageOptions {

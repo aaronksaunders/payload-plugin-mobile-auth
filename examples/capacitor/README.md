@@ -141,7 +141,7 @@ const ownerOnly: Access = ({ req: { user } }) => {
 
 ```ts
 import { createMobileAuthClient } from 'payload-plugin-mobile-auth/client'
-import { capacitorDeviceInfo, capacitorOnResume, capacitorSecureStorage } from 'payload-plugin-mobile-auth/client/capacitor'
+import { capacitorDeviceInfo, capacitorOnResume, capacitorSecureStorage } from './capacitor'
 
 export const client = createMobileAuthClient({
   baseUrl: API_URL,
@@ -154,9 +154,20 @@ export const client = createMobileAuthClient({
 })
 ```
 
-### Storage adapter
+### Capacitor adapter: [`src/lib/capacitor.ts`](./src/lib/capacitor.ts)
 
-`capacitorSecureStorage()` ships with the package and uses [`@aparajita/capacitor-secure-storage`](https://github.com/aparajita/capacitor-secure-storage): the Keychain on iOS, the Keystore on Android. To use something else, pass any object with async `get`, `set` and `remove`.
+The package is framework-neutral, so the Capacitor code lives in this app. Copy the file into yours and install what it uses:
+
+```sh
+npm install @aparajita/capacitor-secure-storage @capacitor/app @capacitor/device
+npx cap sync
+```
+
+- `capacitorSecureStorage()` uses [`@aparajita/capacitor-secure-storage`](https://github.com/aparajita/capacitor-secure-storage): the Keychain on iOS, the Keystore on Android. To use something else, pass any object with async `get`, `set` and `remove`.
+- `capacitorDeviceInfo()` fills in the device details shown in the session list.
+- `capacitorOnResume` refreshes when the app returns to the foreground.
+
+`pnpm test` checks that the storage adapter returns the token exactly as it was stored.
 
 ### Where to look
 

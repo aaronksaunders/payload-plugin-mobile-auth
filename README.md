@@ -2,7 +2,7 @@
 
 **Secure mobile auth for Payload CMS. Works with any mobile app.**
 
-A Payload 3 plugin that gives mobile apps long-lived, revocable sign-in with rotating refresh tokens. It is plain JSON over HTTP, so any app that can make a request can use it. A JavaScript client is included, with a ready-made secure storage adapter for [Capacitor](#capacitor) and a short one to copy for [Expo (React Native)](#expo-react-native).
+A Payload 3 plugin that gives mobile apps long-lived, revocable sign-in with rotating refresh tokens. It is plain JSON over HTTP, so any app that can make a request can use it. A JavaScript client is included, with adapters to copy into your app for [Capacitor](#capacitor) and [Expo (React Native)](#expo-react-native).
 
 [![Watch the walkthrough on YouTube](https://img.youtube.com/vi/oAGkUhTJlA0/hqdefault.jpg)](https://youtu.be/oAGkUhTJlA0)
 
@@ -36,7 +36,7 @@ A Payload 3 plugin that gives mobile apps long-lived, revocable sign-in with rot
 | Payload | `^3.94.0` (tested with 3.94.2) |
 | Node.js | 20.9 or later (tested with 22) |
 | Database | SQLite, PostgreSQL and MongoDB ([details](#databases)) |
-| Mobile app | Any app that can send HTTP requests. The included adapter targets Capacitor 9; for Expo, copy the [adapter below](#expo-react-native) (tried with Expo SDK 58) |
+| Mobile app | Any app that can send HTTP requests. Adapters to copy for [Capacitor](#capacitor) (tried with Capacitor 9) and [Expo](#expo-react-native) (tried with Expo SDK 58) |
 
 ### Databases
 
@@ -63,6 +63,8 @@ pnpm add payload-plugin-mobile-auth
 ```
 
 `npm install` and `yarn add` work too.
+
+Install it on your server and, if you use the [JavaScript client](#javascript-client), in your mobile app. The server needs `payload` 3.94 or later, which a Payload project already has. It is an optional peer dependency, so a mobile app does not download Payload: it gets only this package and `jose`.
 
 ## Payload server setup
 
@@ -359,20 +361,19 @@ Events: `signedIn`, `refreshed`, `signedOut` (with a `reason`) and `refreshError
 
 ## Capacitor
 
-A ready-made secure storage adapter is included. Install the third-party storage plugin and the two Capacitor plugins it uses:
+The package has no built-in Capacitor adapter, but the example app has one in a single file. Install the package, a third-party secure storage plugin and the two Capacitor plugins the adapter uses:
 
 ```sh
-pnpm add @aparajita/capacitor-secure-storage @capacitor/app @capacitor/device
+npm install payload-plugin-mobile-auth @aparajita/capacitor-secure-storage @capacitor/app @capacitor/device
 npx cap sync
 ```
 
+Copy [`capacitor.ts`](https://github.com/aaronksaunders/payload-plugin-mobile-auth/blob/main/examples/capacitor/src/lib/capacitor.ts) from the example into your app, then create the client:
+
 ```ts
+// auth.ts
 import { createMobileAuthClient } from 'payload-plugin-mobile-auth/client'
-import {
-  capacitorDeviceInfo,
-  capacitorOnResume,
-  capacitorSecureStorage,
-} from 'payload-plugin-mobile-auth/client/capacitor'
+import { capacitorDeviceInfo, capacitorOnResume, capacitorSecureStorage } from './capacitor'
 
 export const auth = createMobileAuthClient({
   baseUrl: 'https://cms.example.com',
@@ -387,6 +388,8 @@ export const auth = createMobileAuthClient({
 - `capacitorOnResume` refreshes when the app returns to the foreground.
 
 In a browser build there is no secure storage: the token ends up in `localStorage`, readable by any script on the page.
+
+See the complete [Capacitor example app](https://github.com/aaronksaunders/payload-plugin-mobile-auth/tree/main/examples/capacitor).
 
 ## Expo (React Native)
 

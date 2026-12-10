@@ -144,7 +144,7 @@ export const client = createMobileAuthClient({
 
 ### Storage adapter: [`src/lib/secureStorage.ts`](./src/lib/secureStorage.ts)
 
-The package ships a Capacitor adapter only. For Expo this is all it takes; copy it into your app:
+The package is framework-neutral and ships no adapters. For Expo this is all it takes; copy it into your app:
 
 ```ts
 import * as SecureStore from 'expo-secure-store'

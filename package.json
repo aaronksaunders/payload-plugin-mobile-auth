@@ -1,6 +1,6 @@
 {
   "name": "payload-plugin-mobile-auth",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Secure mobile auth for Payload CMS. Works with any mobile app.",
   "license": "MIT",
   "author": "Aaron Saunders",
@@ -39,11 +39,6 @@
       "import": "./src/exports/client.ts",
       "default": "./src/exports/client.ts"
     },
-    "./client/capacitor": {
-      "types": "./src/exports/capacitor.ts",
-      "import": "./src/exports/capacitor.ts",
-      "default": "./src/exports/capacitor.ts"
-    },
     "./admin": {
       "types": "./src/exports/admin.ts",
       "import": "./src/exports/admin.ts",
@@ -72,24 +67,15 @@
     "jose": "^6.0.0"
   },
   "peerDependencies": {
-    "@aparajita/capacitor-secure-storage": "^8.0.1",
-    "@capacitor/app": "^9.0.2",
-    "@capacitor/device": "^9.0.2",
     "@payloadcms/ui": "^3.94.0",
     "payload": "^3.94.0",
-    "react": "^19.0.0"
+    "react": "^18.0.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {
-    "@aparajita/capacitor-secure-storage": {
-      "optional": true
-    },
-    "@capacitor/app": {
-      "optional": true
-    },
-    "@capacitor/device": {
-      "optional": true
-    },
     "@payloadcms/ui": {
+      "optional": true
+    },
+    "payload": {
       "optional": true
     },
     "react": {
@@ -97,10 +83,6 @@
     }
   },
   "devDependencies": {
-    "@aparajita/capacitor-secure-storage": "^8.0.1",
-    "@capacitor/app": "^9.0.2",
-    "@capacitor/core": "^9.0.0",
-    "@capacitor/device": "^9.0.2",
     "@payloadcms/db-mongodb": "3.94.2",
     "@payloadcms/db-postgres": "3.94.2",
     "@payloadcms/db-sqlite": "3.94.2",
@@ -137,11 +119,6 @@
         "types": "./dist/exports/client.d.ts",
         "import": "./dist/exports/client.js",
         "default": "./dist/exports/client.js"
-      },
-      "./client/capacitor": {
-        "types": "./dist/exports/capacitor.d.ts",
-        "import": "./dist/exports/capacitor.js",
-        "default": "./dist/exports/capacitor.js"
       },
       "./admin": {
         "types": "./dist/exports/admin.d.ts",

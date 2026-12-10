@@ -1,6 +1,22 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
+
+### BREAKING: the Capacitor adapters are no longer part of the package
+
+`payload-plugin-mobile-auth/client/capacitor` has been removed, so the package depends on no mobile framework. The server plugin and `payload-plugin-mobile-auth/client` are unchanged.
+
+To upgrade a Capacitor app:
+
+1. Copy [`examples/capacitor/src/lib/capacitor.ts`](https://github.com/aaronksaunders/payload-plugin-mobile-auth/blob/main/examples/capacitor/src/lib/capacitor.ts) into your app.
+2. Change the import from `'payload-plugin-mobile-auth/client/capacitor'` to your copy, for example `'./capacitor'`. The function names are the same, and stored tokens keep working.
+3. Keep `@aparajita/capacitor-secure-storage`, `@capacitor/app` and `@capacitor/device` in your app's dependencies.
+
+### Installing
+
+- `payload` is now an optional peer dependency, so installing the package in a mobile app no longer downloads Payload. A server still needs `payload` 3.94 or later, which a Payload project already has
+- The `react` peer dependency also accepts React 18, so installing in a React 18 app no longer fails with `ERESOLVE`
+- The Capacitor packages are no longer listed as peer dependencies
 
 ### Security
 

@@ -12,18 +12,6 @@ importers:
         specifier: ^6.0.0
         version: 6.3.1
     devDependencies:
-      '@aparajita/capacitor-secure-storage':
-        specifier: ^8.0.1
-        version: 8.0.1
-      '@capacitor/app':
-        specifier: ^9.0.2
-        version: 9.0.2(@capacitor/core@9.1.1)
-      '@capacitor/core':
-        specifier: ^9.0.0
-        version: 9.1.1
-      '@capacitor/device':
-        specifier: ^9.0.2
-        version: 9.0.2(@capacitor/core@9.1.1)
       '@payloadcms/db-mongodb':
         specifier: 3.94.2
         version: 3.94.2(payload@3.94.2(graphql@16.15.0)(typescript@5.9.3))
@@ -87,10 +75,6 @@ importers:
 
 packages:
 
-  '@aparajita/capacitor-secure-storage@8.0.1':
-    resolution: {integrity: sha512-NSYIQtH6TyBgL3myumQGcCE3iecq2PtGNFlGxl1fJKEU37Dv5DudzDlwg42cgbVxCm1ay72g4X7rTSAvKULsVg==}
-    engines: {node: '>=20.0.0'}
-
   '@apidevtools/json-schema-ref-parser@11.9.3':
     resolution: {integrity: sha512-60vepv88RwcJtSHrD6MjIL6Ta3SOYbgfnkHb+ppAVK+o9mXprRtulx7VlRl3lN3bbvysAfCS7WMVfhUYemB0IQ==}
     engines: {node: '>= 16'}
@@ -142,42 +126,6 @@ packages:
 
   '@borewit/text-codec@0.2.3':
     resolution: {integrity: sha512-49CycTz1aAZmvFcwkeFyhud1HUmRIB5Tabf7ALV+VA4Iu85MTfz2cUwzPagMFAdVBvrWdkCxG67I30tUwwpKsw==}
-
-  '@capacitor/android@8.6.3':
-    resolution: {integrity: sha512-hTRLGYBUr7UoFSvn+1dnTwgPV7q0FgcTAVA6Y2i0wYzEkq3vR3oSaIs6ERO8WiqeIAupbbL74iG3OwM7BA1bcQ==}
-    peerDependencies:
-      '@capacitor/core': ^8.6.0
-
-  '@capacitor/app@8.1.2':
-    resolution: {integrity: sha512-uKBlsrXH0IdvUn69e/KKYbZ32A06pcrUdG8LWuZ/6y33YMXZXLEEdNSwl+jKS/SrsTWqnePs8EqSWaiQM3mUGA==}
-    peerDependencies:
-      '@capacitor/core': '>=8.0.0'
-
-  '@capacitor/app@9.0.2':
-    resolution: {integrity: sha512-uTlqFQC+bEBcTyH04CuxlObCEpM4vckKTsydJmt7jZViKv/+j1unhqIRI85EPB7DBnEDq+mfJBKksvdEEfJMqA==}
-    peerDependencies:
-      '@capacitor/core': '>=9.0.0'
-
-  '@capacitor/core@8.6.3':
-    resolution: {integrity: sha512-WJ/DM2OTriEED5sI4jUyJU0NL3QJ/YenS2+SepW/nghMA5ixFJhm8NqGWdqDYYg+eRtJkjD8PcXtIxy4zTP0PA==}
-
-  '@capacitor/core@9.1.1':
-    resolution: {integrity: sha512-0gHa12oHr3CPG7MzzPY9psCKDJlcyCNNRE3PEJ7ZaiH+TZs9lZM8kve9p/sJM2YPGLSnOzCNUoCoJH2+JtZqzQ==}
-
-  '@capacitor/device@9.0.2':
-    resolution: {integrity: sha512-ZU73/pGhbzzxjVs9aR2z0x6tyCfYglV6YDEegvtQLv4s+jruohhOb5Kz2/KfPKoD5MrhRWdID4YFFPNPB9ZbuQ==}
-    peerDependencies:
-      '@capacitor/core': '>=9.0.0'
-
-  '@capacitor/ios@8.6.3':
-    resolution: {integrity: sha512-6J51zrE2pjH5SuQJ7n8WfffDGKeK1N504cydhxiuY5R0gfndyIajnhmhPlyA6BYKXObVC3ylwXPBdwFiInGvTA==}
-    peerDependencies:
-      '@capacitor/core': ^8.6.0
-
-  '@capacitor/keyboard@8.0.6':
-    resolution: {integrity: sha512-Bbe+9V0qaT6dzEFJEK7BUWR01l2+vZE8FM5ITF/WgKtx+G6eGZ6d5+YiSMRJBAK0VGjdO59v8yiQ10Doa5KyvQ==}
-    peerDependencies:
-      '@capacitor/core': '>=8.0.0'
 
   '@date-fns/tz@1.2.0':
     resolution: {integrity: sha512-LBrd7MiJZ9McsOgxqWX7AaxrDjcFVjWH/tIKJd7pnR7McaslGYOP1QmmiBXdJH/H/yLCT+rcQ7FaPBUxRGUtrg==}
@@ -3179,14 +3127,6 @@ packages:
 
 snapshots:
 
-  '@aparajita/capacitor-secure-storage@8.0.1':
-    dependencies:
-      '@capacitor/android': 8.6.3(@capacitor/core@8.6.3)
-      '@capacitor/app': 8.1.2(@capacitor/core@8.6.3)
-      '@capacitor/core': 8.6.3
-      '@capacitor/ios': 8.6.3(@capacitor/core@8.6.3)
-      '@capacitor/keyboard': 8.0.6(@capacitor/core@8.6.3)
-
   '@apidevtools/json-schema-ref-parser@11.9.3':
     dependencies:
       '@jsdevtools/ono': 7.1.3
@@ -3250,38 +3190,6 @@ snapshots:
       '@babel/helper-validator-identifier': 7.29.17
 
   '@borewit/text-codec@0.2.3': {}
-
-  '@capacitor/android@8.6.3(@capacitor/core@8.6.3)':
-    dependencies:
-      '@capacitor/core': 8.6.3
-
-  '@capacitor/app@8.1.2(@capacitor/core@8.6.3)':
-    dependencies:
-      '@capacitor/core': 8.6.3
-
-  '@capacitor/app@9.0.2(@capacitor/core@9.1.1)':
-    dependencies:
-      '@capacitor/core': 9.1.1
-
-  '@capacitor/core@8.6.3':
-    dependencies:
-      tslib: 2.9.1
-
-  '@capacitor/core@9.1.1':
-    dependencies:
-      tslib: 2.9.1
-
-  '@capacitor/device@9.0.2(@capacitor/core@9.1.1)':
-    dependencies:
-      '@capacitor/core': 9.1.1
-
-  '@capacitor/ios@8.6.3(@capacitor/core@8.6.3)':
-    dependencies:
-      '@capacitor/core': 8.6.3
-
-  '@capacitor/keyboard@8.0.6(@capacitor/core@8.6.3)':
-    dependencies:
-      '@capacitor/core': 8.6.3
 
   '@date-fns/tz@1.2.0': {}
 
