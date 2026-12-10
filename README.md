@@ -34,7 +34,7 @@ A Payload 3 plugin that gives mobile apps long-lived, revocable sign-in with rot
 | | |
 | --- | --- |
 | Payload | `^3.94.0` (tested with 3.94.2) |
-| Node.js | 20.9 or later (tested with 22) |
+| Node.js | 20.9 or later (tested with 22) for the server and the client. The Capacitor 9 CLI in your app project needs Node.js 24 or later |
 | Database | SQLite, PostgreSQL and MongoDB ([details](#databases)) |
 | Mobile app | Any app that can send HTTP requests. Adapters to copy for [Capacitor](#capacitor) (tried with Capacitor 9) and [Expo](#expo-react-native) (tried with Expo SDK 58) |
 
@@ -113,11 +113,24 @@ export default buildConfig({
 })
 ```
 
-Then regenerate the import map so the admin panel can find the plugin's **Revoke** button:
+A project made with `create-payload-app` already has a `users` collection (`src/collections/Users.ts` in the blank template) that is also its `admin.user`. Replace it with the two collections above, or keep it and split it: rename it to `admins` and add a new `users` collection for the app.
+
+Then regenerate the types and the import map:
 
 ```sh
+npx payload generate:types
 npx payload generate:importmap
 ```
+
+- `generate:types` updates `payload-types.ts`. Until you run it, TypeScript rejects the config above with `This comparison appears to be unintentional because the types '"users" | undefined' and '"admins"' have no overlap`, because the generated types do not know the `admins` collection yet.
+- `generate:importmap` lets the admin panel find the plugin's **Revoke** button.
+
+### Create your first users
+
+1. Start the server and open `/admin`. With an empty database it sends you to `/admin/create-first-user`: create the first admin there.
+2. Signed in as that admin, create your app users in the **Users** collection. The config above lets only admins create users, so there is no public sign-up.
+
+Those app users can now sign in with `POST /api/users/mobile/login`.
 
 The plugin adds:
 
@@ -355,11 +368,16 @@ await auth.logout() // or auth.logout({ allSessions: true })
 
 Events: `signedIn`, `refreshed`, `signedOut` (with a `reason`) and `refreshError` (with `retryInMs`).
 
+- `refresh()`, `logout()` and `revokeSession(id)` resolve with no value. Read the result from `getState()` or the events.
+- `login()` resolves with `{ user, exp }`, `sessions()` with the array of sessions.
+- While signed in, the client keeps a timer running for the next refresh. A Node.js script that stays signed in does not exit until it calls `destroy()` (or `logout()`).
 - Concurrent requests share one refresh.
 - `restore()` returns `'offline'` when the server cannot be reached. The stored token is kept and the client retries.
 - The Bearer token is only sent to `baseUrl`'s origin.
 
 ## Capacitor
+
+The Capacitor 9 CLI (`npx cap ...`) needs Node.js 24 or later.
 
 The package has no built-in Capacitor adapter, but the example app has one in a single file. Install the package, a third-party secure storage plugin and the two Capacitor plugins the adapter uses:
 
@@ -388,6 +406,49 @@ export const auth = createMobileAuthClient({
 - `capacitorOnResume` refreshes when the app returns to the foreground.
 
 In a browser build there is no secure storage: the token ends up in `localStorage`, readable by any script on the page.
+
+### Local development
+
+In development, the Android emulator reaches your computer at `10.0.2.2`; the iOS simulator uses `localhost`. The client accepts plain `http://` for both:
+
+```ts
+import { Capacitor } from '@capacitor/core'
+
+const devUrl = Capacitor.getPlatform() === 'android' ? 'http://10.0.2.2:3000' : 'http://localhost:3000'
+
+// in createMobileAuthClient({ ... })
+baseUrl: import.meta.env.DEV ? devUrl : 'https://cms.example.com', // import.meta.env.DEV is Vite's; use your bundler's equivalent
+```
+
+On Android that is not enough. The WebView serves your app from `https://localhost`, so it blocks requests to an `http://` server as mixed content, and Android blocks cleartext traffic. For development, serve the app from `http://localhost` and allow cleartext, in `capacitor.config.ts`:
+
+```ts
+// capacitor.config.ts
+import type { CapacitorConfig } from '@capacitor/cli'
+
+// DEVELOPMENT ONLY: set CAP_DEV_HTTP=true only on your own machine.
+const devHttp = process.env.CAP_DEV_HTTP === 'true'
+
+const config: CapacitorConfig = {
+  appId: 'com.example.app',
+  appName: 'My App',
+  webDir: 'dist',
+  ...(devHttp ? { server: { androidScheme: 'http', cleartext: true } } : {}),
+}
+
+export default config
+```
+
+```sh
+CAP_DEV_HTTP=true npx cap sync android
+```
+
+> [!WARNING]
+> **Do not ship a build made with `androidScheme: 'http'` and `cleartext: true`.** They let the app send unencrypted traffic to any host, and changing the scheme changes the WebView's origin, so data the WebView stored (such as `localStorage`) does not carry over. `cap sync` writes them into the Android project (it edits `AndroidManifest.xml`). Before a release build, run `npx cap sync android` again without `CAP_DEV_HTTP`, which takes them back out, and use an `https://` `baseUrl`.
+
+The plugin's default `allowedOrigins` include both `http://localhost` and `https://localhost`, so the server needs no change. iOS needs none of this.
+
+On a physical device, `localhost` is the device itself, so use your server's HTTPS URL. To reach a development server by its LAN address over plain `http://`, also set `allowInsecureHttp: true` in development builds.
 
 See the complete [Capacitor example app](https://github.com/aaronksaunders/payload-plugin-mobile-auth/tree/main/examples/capacitor).
 

@@ -70,7 +70,7 @@ This folder is a standalone project with its own lockfile. It is not part of the
 | `VITE_API_URL` | per platform, see below | Full backend URL |
 | `VITE_API_PORT` | `3000` | Change only the port |
 | `VITE_DEMO_MODE` | `true` in `.env.example` | Shows the Debug tab and the demo account buttons |
-| `VITE_ALLOW_INSECURE_HTTP` | `true` in `.env.example` | Allow `http://` to any host. Development only |
+| `VITE_ALLOW_INSECURE_HTTP` | `true` in `.env.example` | Allow `http://` to any host, and serve the Android WebView over `http://` (see [Android emulator](#android-emulator)). Development only: never ship a build with it set |
 | `VITE_REFRESH_LEEWAY` | `15` in `.env.example` | Refresh this many seconds before expiry |
 | `VITE_DEMO_USER_1_EMAIL`, `..._PASSWORD`, and `_2_` | unset | Optional **Fill Alice** / **Fill Bob** buttons. Copy the `SEED_USER_*` values here |
 | `VITE_FEATURE_SCENARIO_GUIDE` | on in demo mode | The "Demo script" checklist on the Debug tab |
@@ -94,6 +94,15 @@ pnpm android      # or: pnpm sync && npx cap open android
 ```
 
 The emulator reaches your computer at `http://10.0.2.2:3000`, which the app uses automatically. Leave `VITE_API_URL` unset.
+
+The Android WebView normally serves the app from `https://localhost`, and from there a request to the plain `http://` backend is blocked as mixed content. So while `VITE_ALLOW_INSECURE_HTTP=true` is in `.env.local`, [`capacitor.config.ts`](./capacitor.config.ts) adds:
+
+```ts
+server: { androidScheme: 'http', cleartext: true }
+```
+
+> [!WARNING]
+> **Development only. Do not ship a build made this way.** `cap sync` writes these settings into the Android project (it edits `android/app/src/main/AndroidManifest.xml` and adds a `network_security_config.xml` that permits unencrypted traffic). Before a release build, remove `VITE_ALLOW_INSECURE_HTTP` and run `pnpm sync` again, which takes them back out, and point `VITE_API_URL` at an `https://` server. Do not commit the edited manifest.
 
 ### Physical device
 
@@ -228,6 +237,7 @@ curl -i -X POST http://localhost:3000/api/users/mobile/refresh \
 | Problem | Fix |
 | --- | --- |
 | `The Capacitor CLI requires NodeJS >=24.0.0` | Switch to Node 24 (`nvm use 24`) |
+| Android: `Mixed Content: The page at 'https://localhost/' ... requested an insecure resource 'http://10.0.2.2:3000/...'` | Set `VITE_ALLOW_INSECURE_HTTP=true` in `.env.local` and run `pnpm sync`, see [Android emulator](#android-emulator) |
 | "Can't reach the server" | Is `pnpm dev` running? Check the API address shown on the sign-in screen or in Settings. Run `pnpm sync` after editing `.env.local` |
 | Android phone cannot connect | Use `adb reverse`, see [Physical device](#physical-device) |
 | Sign in fails with the right password | Run `pnpm seed` in the repository root. Changing `SEED_*` later does not change existing accounts |
@@ -241,11 +251,12 @@ curl -i -X POST http://localhost:3000/api/users/mobile/refresh \
 Tested for this folder, with a fresh install from npm:
 
 - Type check, `vite build`, `cap sync` (iOS and Android) and an Android debug build with Gradle
+- `cap sync android` with `VITE_ALLOW_INSECURE_HTTP` set and unset: the `http` scheme and cleartext settings are written to the Android project and taken out again
 - On an iOS 26.5 simulator: sign in, notes, session restore after killing the app, parallel requests, and the stolen token replay through to "Your session ended"
 
 Not tested here:
 
-- Running on an Android emulator (an earlier copy of this app was run on one, before it moved into this repository)
+- Running this app on an Android emulator. An earlier copy was run on one, and the `androidScheme: 'http'` setting was run on an emulator in a separate test app, but not in this one
 - Physical iOS or Android devices, including the instructions above for them
 - The browser build
 - The biometric lock
