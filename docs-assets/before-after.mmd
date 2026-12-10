@@ -1,0 +1,45 @@
+---
+config:
+  theme: base
+  fontFamily: Arial
+  themeVariables:
+    fontFamily: Arial
+    fontSize: 16px
+    lineColor: "#475569"
+  flowchart:
+    nodeSpacing: 24
+    rankSpacing: 28
+    padding: 12
+    wrappingWidth: 320
+---
+%% Source of before-after.png. Render from the repo root:
+%%   npx @mermaid-js/mermaid-cli -i docs-assets/before-after.mmd -o docs-assets/before-after.png -b white -s 2
+flowchart LR
+  subgraph before["BEFORE: stock Payload"]
+    direction TB
+    b1["<b>1. Expiry</b><br/>The app is closed for a while<br/>and the token expires<br/>(2 hours by default)"]
+    b2["It can't be refreshed any more.<br/><b>The user must sign in again.</b>"]
+    b3["Workaround: make the token<br/>very long-lived"]
+    b4["<b>2. Theft</b><br/>A stolen token now works<br/>just as long, can renew itself,<br/>and <b>nothing detects it</b>"]
+    b1 --> b2 --> b3 --> b4
+  end
+
+  subgraph after["AFTER: with this plugin"]
+    direction TB
+    a1["<b>1. Expiry</b><br/>The app is closed for a while<br/>and the access token expires<br/>(15 minutes by default)"]
+    a2["The app silently refreshes<br/>with its refresh token.<br/><b>The user stays signed in.</b>"]
+    a3["Every refresh returns a new<br/>refresh token and retires<br/>the old one"]
+    a4["<b>2. Theft</b><br/>Replaying a stolen, retired<br/>refresh token (after 30 s)<br/><b>revokes that session</b>"]
+    a1 --> a2 --> a3 --> a4
+  end
+
+  before ~~~ after
+
+  classDef plain fill:#ffffff,stroke:#64748b,stroke-width:1.5px,color:#0f172a
+  classDef bad fill:#fee2e2,stroke:#b91c1c,stroke-width:2px,color:#450a0a
+  classDef good fill:#dcfce7,stroke:#15803d,stroke-width:2px,color:#052e16
+  class b1,b3,a1,a3 plain
+  class b2,b4 bad
+  class a2,a4 good
+  style before fill:#f8fafc,stroke:#b91c1c,stroke-width:2px,color:#0f172a
+  style after fill:#f8fafc,stroke:#15803d,stroke-width:2px,color:#0f172a

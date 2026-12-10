@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+Documentation only; no code changes.
+
+- README: walkthrough video, a clearer "Why" section with a before/after diagram, and links to the Capacitor and Expo examples
+- README links are absolute, so they work on npm
+
 ## 0.1.0
 
 First release.

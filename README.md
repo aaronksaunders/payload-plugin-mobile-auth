@@ -4,6 +4,10 @@
 
 A Payload 3 plugin that gives mobile apps long-lived, revocable sign-in with rotating refresh tokens. It is plain JSON over HTTP, so any app that can make a request can use it. A JavaScript client and a Capacitor secure-storage adapter are included.
 
+[![Watch the walkthrough on YouTube](https://img.youtube.com/vi/oAGkUhTJlA0/hqdefault.jpg)](https://youtu.be/oAGkUhTJlA0)
+
+**[Watch the walkthrough](https://youtu.be/oAGkUhTJlA0)**
+
 ## Features
 
 - Short-lived access tokens (15 minutes by default) and rotating refresh tokens (30 days, extended on each refresh)
@@ -17,7 +21,13 @@ A Payload 3 plugin that gives mobile apps long-lived, revocable sign-in with rot
 
 ## Why
 
-Payload 3 has no refresh tokens. `POST /api/<collection>/refresh-token` only works on a token that has not expired yet, so a mobile user is signed out after `tokenExpiration` (2 hours by default) unless the app happened to be open in time. This plugin adds a refresh-token flow made for mobile apps.
+**Mobile users keep getting signed out.** A stock Payload token expires after `tokenExpiration` (2 hours by default). `POST /api/<collection>/refresh-token` can extend it, but only while it is still valid, and Payload 3 has no separate refresh token to fall back on. If the app stays closed past the expiry, the user has to sign in again.
+
+**The usual workaround makes theft worse.** You can set `tokenExpiration` to weeks or months, but then a stolen token works for that long too. Whoever has it can keep renewing it, and Payload cannot tell the thief from the user.
+
+**With this plugin,** the access token is short-lived (15 minutes by default) and the app silently gets a new one with a refresh token, so the user stays signed in. Each refresh returns a new refresh token (they rotate). If a stolen, already-used refresh token is replayed after a 30-second grace window, that session is revoked.
+
+![Before and after. With stock Payload, an expired token forces the user to sign in again, and the workaround of a very long-lived token means a stolen token keeps working with nothing to detect it. With this plugin, the app refreshes silently so the user stays signed in, and replaying a stolen, retired refresh token after 30 seconds revokes that session.](https://raw.githubusercontent.com/aaronksaunders/payload-plugin-mobile-auth/main/docs-assets/before-after.png)
 
 ## Compatibility
 
@@ -360,6 +370,13 @@ export const auth = createMobileAuthClient({
 
 In a browser build there is no secure storage: the token ends up in `localStorage`, readable by any script on the page.
 
+## Examples
+
+Sample apps in the GitHub repository (they are not part of the npm package):
+
+- [Capacitor example](https://github.com/aaronksaunders/payload-plugin-mobile-auth/tree/main/examples/capacitor)
+- [Expo (React Native) example](https://github.com/aaronksaunders/payload-plugin-mobile-auth/tree/main/examples/expo)
+
 ## Security model
 
 - **Access tokens** are HS256 JWTs with a short life. **Refresh tokens** are encrypted with AES-256-GCM. Their keys are derived separately with HKDF, so a mobile token is never accepted as a Payload token or the reverse.
@@ -407,4 +424,4 @@ See [CONTRIBUTING.md](https://github.com/aaronksaunders/payload-plugin-mobile-au
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](https://github.com/aaronksaunders/payload-plugin-mobile-auth/blob/main/LICENSE)
