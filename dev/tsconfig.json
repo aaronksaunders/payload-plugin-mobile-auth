@@ -1,0 +1,21 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "allowJs": true,
+    "noEmit": true,
+    "incremental": false,
+    "plugins": [{ "name": "next" }],
+    "baseUrl": ".",
+    "paths": {
+      "@payload-config": ["./payload.config.ts"],
+      "payload-plugin-mobile-auth": ["../src/index.ts"],
+      "payload-plugin-mobile-auth/client": ["../src/exports/client.ts"],
+      "payload-plugin-mobile-auth/client/capacitor": ["../src/exports/capacitor.ts"],
+      "payload-plugin-mobile-auth/admin": ["../src/exports/admin.ts"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": [".next/dev"]
+}

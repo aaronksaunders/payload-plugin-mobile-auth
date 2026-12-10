@@ -1,0 +1,17 @@
+node_modules
+dist
+.next
+*.tsbuildinfo
+next-env.d.ts
+*.tgz
+
+# secrets and local data
+.env
+.env*.local
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+.DS_Store
+dev/payload-types.ts

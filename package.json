@@ -1,0 +1,163 @@
+{
+  "name": "payload-plugin-mobile-auth",
+  "version": "0.1.0",
+  "description": "Secure mobile auth for Payload CMS. Works with any mobile app.",
+  "license": "MIT",
+  "author": "Aaron Saunders",
+  "keywords": [
+    "payload-plugin",
+    "payload",
+    "payloadcms",
+    "authentication",
+    "refresh-token",
+    "jwt",
+    "mobile",
+    "capacitor",
+    "react-native",
+    "flutter",
+    "ios",
+    "android"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aaronksaunders/payload-plugin-mobile-auth.git"
+  },
+  "homepage": "https://github.com/aaronksaunders/payload-plugin-mobile-auth#readme",
+  "bugs": {
+    "url": "https://github.com/aaronksaunders/payload-plugin-mobile-auth/issues"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./client": {
+      "types": "./src/exports/client.ts",
+      "import": "./src/exports/client.ts",
+      "default": "./src/exports/client.ts"
+    },
+    "./client/capacitor": {
+      "types": "./src/exports/capacitor.ts",
+      "import": "./src/exports/capacitor.ts",
+      "default": "./src/exports/capacitor.ts"
+    },
+    "./admin": {
+      "types": "./src/exports/admin.ts",
+      "import": "./src/exports/admin.ts",
+      "default": "./src/exports/admin.ts"
+    }
+  },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "pnpm clean && pnpm build:types && pnpm build:swc",
+    "build:swc": "swc ./src -d ./dist --config-file .swcrc --strip-leading-paths",
+    "build:types": "tsc -p tsconfig.build.json",
+    "clean": "rimraf dist",
+    "dev": "next dev dev",
+    "generate:importmap": "pnpm dev:payload generate:importmap",
+    "dev:payload": "cross-env PAYLOAD_CONFIG_PATH=./dev/payload.config.ts payload",
+    "seed": "tsx --env-file=dev/.env dev/seed.ts",
+    "typecheck": "tsc -p tsconfig.json && tsc -p dev/tsconfig.json",
+    "test": "vitest run --dir test",
+    "prepublishOnly": "pnpm build && pnpm test"
+  },
+  "dependencies": {
+    "jose": "^6.0.0"
+  },
+  "peerDependencies": {
+    "@aparajita/capacitor-secure-storage": "^8.0.1",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/device": "^9.0.2",
+    "@payloadcms/ui": "^3.94.0",
+    "payload": "^3.94.0",
+    "react": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@aparajita/capacitor-secure-storage": {
+      "optional": true
+    },
+    "@capacitor/app": {
+      "optional": true
+    },
+    "@capacitor/device": {
+      "optional": true
+    },
+    "@payloadcms/ui": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@aparajita/capacitor-secure-storage": "^8.0.1",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/device": "^9.0.2",
+    "@payloadcms/db-sqlite": "3.94.2",
+    "@payloadcms/next": "3.94.2",
+    "@payloadcms/ui": "3.94.2",
+    "@swc/cli": "0.6.0",
+    "@swc/core": "^1.11.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "19.1.8",
+    "@types/react-dom": "19.1.6",
+    "cross-env": "^7.0.3",
+    "graphql": "^16.8.1",
+    "next": "15.4.11",
+    "payload": "3.94.2",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "rimraf": "^6.0.1",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.0"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      },
+      "./client": {
+        "types": "./dist/exports/client.d.ts",
+        "import": "./dist/exports/client.js",
+        "default": "./dist/exports/client.js"
+      },
+      "./client/capacitor": {
+        "types": "./dist/exports/capacitor.d.ts",
+        "import": "./dist/exports/capacitor.js",
+        "default": "./dist/exports/capacitor.js"
+      },
+      "./admin": {
+        "types": "./dist/exports/admin.d.ts",
+        "import": "./dist/exports/admin.js",
+        "default": "./dist/exports/admin.js"
+      }
+    },
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts"
+  },
+  "packageManager": "pnpm@10.17.1",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@swc/core",
+      "better-sqlite3",
+      "esbuild",
+      "libsql",
+      "sharp",
+      "unrs-resolver"
+    ]
+  }
+}
