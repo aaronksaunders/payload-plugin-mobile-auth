@@ -6,7 +6,7 @@ import { resolveOptions, type MobileAuthOptions } from './options.js'
 import { buildStrategy } from './strategy.js'
 import { buildAdminRevokeEndpoint } from './endpoints/adminRevoke.js'
 import { buildListSessionsEndpoint, buildLogoutEndpoint, buildRevokeSessionEndpoint } from './endpoints/sessions.js'
-import { buildPasswordChangeHook, buildUserDeleteHook } from './hooks.js'
+import { buildBlockStockRefreshHook, buildPasswordChangeHook, buildUserDeleteHook } from './hooks.js'
 export { MemoryRateLimitStore } from './rateLimit.js'
 export type { RateLimitStore } from './options.js'
 
@@ -58,6 +58,7 @@ export const mobileAuth =
               ],
         hooks: {
           ...c.hooks,
+          beforeOperation: [...(c.hooks?.beforeOperation ?? []), buildBlockStockRefreshHook()],
           afterOperation: [...(c.hooks?.afterOperation ?? []), buildPasswordChangeHook(c.slug, opts)],
           beforeDelete: [...(c.hooks?.beforeDelete ?? []), buildUserDeleteHook(c.slug, opts)],
         },

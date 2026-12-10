@@ -1,12 +1,12 @@
 import type { Endpoint, Payload } from 'payload'
 import { decodeJwt } from 'jose'
 import type { ResolvedOptions } from '../options.js'
-import { signAccessToken } from '../crypto/accessToken.js'
+import { bindingDigest, signAccessToken } from '../crypto/accessToken.js'
 import { encryptRefreshToken } from '../crypto/refreshToken.js'
 import { genericUnauthorized } from '../errors.js'
 import { hasClientIp, rateLimited } from '../rateLimit.js'
 import { randomBytes } from 'node:crypto'
-import { getKeys } from '../session.js'
+import { getKeys, userForResponse } from '../session.js'
 
 /**
  * payload.login with useSessions (default) pushes a session {id: sid} into user.sessions and returns a JWT
@@ -95,13 +95,12 @@ export function buildLoginEndpoint(collectionSlug: string, opts: ResolvedOptions
       const keys = getKeys(payload, opts)
       const { token, exp } = await signAccessToken(
         keys.access,
-        { sub: String(result.user.id), col: collectionSlug, sid: String(session.id) },
+        { sub: String(result.user.id), col: collectionSlug, sid: String(session.id), bnd: bindingDigest(bindingId) },
         { issuer: opts.issuer, nowMs: now, ttlSeconds: opts.accessTokenExpiration },
       )
       const refreshToken = encryptRefreshToken(keys.refresh, { sid: String(session.id), refreshCount: 0, b: bindingId, u: String(result.user.id), c: collectionSlug })
-      const user = { ...result.user }
-      delete (user as any)._strategy
-      delete user.sessions // Payload's own session ids are not for the client
+      // payload.login runs with overrideAccess: read the user again with their own access rules applied.
+      const user = await userForResponse(payload, collectionSlug, result.user)
       return Response.json({ user, token, exp, refreshToken })
     },
   }

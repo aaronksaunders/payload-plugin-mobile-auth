@@ -1,7 +1,7 @@
 import type { AuthStrategy } from 'payload'
 import type { ResolvedOptions } from './options.js'
 import { verifyAccessToken } from './crypto/accessToken.js'
-import { findSession, getKeys, sessionUserId, toState } from './session.js'
+import { findSession, getKeys, sessionMatchesAccessToken, sessionUserId, toState } from './session.js'
 
 export function buildStrategy(collectionSlug: string, opts: ResolvedOptions): AuthStrategy {
   return {
@@ -27,6 +27,8 @@ export function buildStrategy(collectionSlug: string, opts: ResolvedOptions): Au
           if (st.revokedAt || st.expiresAt <= now) return { user: null }
           const ref = sessionUserId(session)
           if (String(ref.id) !== claims.sub) return { user: null }
+          // Same row the token was issued for, not a later row that reuses its id.
+          if (!sessionMatchesAccessToken(session, claims.bnd)) return { user: null }
         }
 
         const user = await payload.findByID({ collection: collectionSlug as never, id: claims.sub, depth: 0, overrideAccess: true }).catch(() => null)

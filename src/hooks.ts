@@ -1,4 +1,5 @@
-import type { CollectionBeforeDeleteHook, CollectionAfterOperationHook } from 'payload'
+import type { CollectionBeforeDeleteHook, CollectionBeforeOperationHook, CollectionAfterOperationHook } from 'payload'
+import { Forbidden } from 'payload'
 import type { ResolvedOptions } from './options.js'
 import { userSessionsWhere } from './session.js'
 
@@ -54,5 +55,19 @@ export function buildUserDeleteHook(collectionSlug: string, opts: ResolvedOption
       overrideAccess: true,
       req,
     })
+  }
+}
+
+/**
+ * Payload's own POST /api/{collection}/refresh-token accepts any authenticated user. A mobile token must not be
+ * exchanged there for a Payload JWT: that token would not belong to the mobile session, so revoking the session
+ * would not end it. (With auth.useSessions: false the exchange succeeded; with sessions on it crashed with a 500.)
+ */
+export function buildBlockStockRefreshHook(): CollectionBeforeOperationHook {
+  return ({ args, operation, req }) => {
+    if (operation === 'refresh' && (req?.user as Record<string, unknown> | null | undefined)?._strategy === 'mobile-jwt') {
+      throw new Forbidden(req.t)
+    }
+    return args
   }
 }

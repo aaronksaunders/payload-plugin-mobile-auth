@@ -17,13 +17,13 @@ export type Ctx = {
   login: (password?: string) => Promise<{ status: number; text: string; json: any }>
 }
 
-export async function boot(opts: { plugin?: MobileAuthOptions | false; key: string; transactionOptions?: any }): Promise<Ctx> {
+export async function boot(opts: { plugin?: MobileAuthOptions | false; key: string; transactionOptions?: any; users?: { auth?: Record<string, unknown>; fields?: any[]; access?: Record<string, unknown> } }): Promise<Ctx> {
   const clock = { t: Date.parse('2026-12-07T12:00:00Z') }
   const config = await buildConfig({
     secret: SECRET,
     typescript: { autoGenerate: false },
     db: testAdapter(opts.transactionOptions),
-    collections: [{ slug: 'users', auth: { maxLoginAttempts: 5, lockTime: 600000 }, fields: [] }],
+    collections: [{ slug: 'users', auth: { maxLoginAttempts: 5, lockTime: 600000, ...(opts.users?.auth ?? {}) }, fields: opts.users?.fields ?? [], ...(opts.users?.access ? { access: opts.users.access } : {}) } as any],
     plugins: opts.plugin === false ? [] : [mobileAuth({ now: () => clock.t, ...(opts.plugin ?? {}) })],
   })
   const payload = await getPayload({ config, key: opts.key })

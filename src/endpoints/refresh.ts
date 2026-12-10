@@ -1,11 +1,11 @@
 import type { Endpoint, Payload } from 'payload'
 import type { ResolvedOptions } from '../options.js'
-import { signAccessToken } from '../crypto/accessToken.js'
+import { bindingDigest, signAccessToken } from '../crypto/accessToken.js'
 import { decryptRefreshToken, encryptRefreshToken, type RefreshPayload } from '../crypto/refreshToken.js'
 import { genericUnauthorized } from '../errors.js'
 import { rateLimited } from '../rateLimit.js'
 import { decideRefresh } from '../refreshDecision.js'
-import { findSession, getKeys, revokeSession, sessionMatchesToken, sessionUserId, toState, withLock, withTransaction } from '../session.js'
+import { findSession, getKeys, revokeSession, sessionMatchesToken, sessionUserId, toState, userForResponse, withLock, withTransaction } from '../session.js'
 
 type Outcome = { kind: 'ok'; userId: string | number; count: number; mode: 'rotate' | 'grace' } | { kind: 'fail' }
 
@@ -96,12 +96,11 @@ export function buildRefreshEndpoint(collectionSlug: string, opts: ResolvedOptio
 
       const { token, exp } = await signAccessToken(
         keys.access,
-        { sub: String(outcome.userId), col: collectionSlug, sid: tp.sid },
+        { sub: String(outcome.userId), col: collectionSlug, sid: tp.sid, bnd: bindingDigest(tp.b) },
         { issuer: opts.issuer, nowMs: opts.now(), ttlSeconds: opts.accessTokenExpiration },
       )
       const refreshToken = encryptRefreshToken(keys.refresh, { ...tp, refreshCount: outcome.count })
-      delete user.sessions
-      return Response.json({ user: { ...user, collection: collectionSlug }, refreshedToken: token, refreshToken, exp })
+      return Response.json({ user: await userForResponse(payload, collectionSlug, user), refreshedToken: token, refreshToken, exp })
     },
   }
 }

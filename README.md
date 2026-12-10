@@ -152,12 +152,12 @@ All options are optional: `mobileAuth({ ... })`.
 | `accessTokenExpiration` | `900` | Access token lifetime in seconds |
 | `refreshTokenExpiration` | `2592000` (30 days) | Session lifetime in seconds, extended on each refresh |
 | `reuseInterval` | `30000` | Grace window in milliseconds in which the previous refresh token still works |
-| `checkSessionOnEachRequest` | `true` | Confirm on every request that the session is not revoked (one database read) |
+| `checkSessionOnEachRequest` | `true` | Confirm on every request that the session exists, is not revoked and is the one the token was issued for (one database read). With `false`, an access token keeps working until it expires, whatever happens to its session: see [Limitations](#limitations) |
 | `allowedOrigins` | `capacitor://localhost`, `ionic://localhost`, `http://localhost`, `https://localhost` | Merged into `config.cors`, with `Authorization` as an allowed header. Setting it replaces this default list |
 | `secret` | `MOBILE_AUTH_SECRET`, else `PAYLOAD_SECRET` | Secret the token keys are derived from |
 | `basePath` | `'/mobile'` | Endpoint prefix under each auth collection |
 | `rateLimit` | `{ windowMs: 60000, max: 10, trustProxy: false }` | `false` disables rate limiting |
-| `rateLimit.store` | in-memory | A `RateLimitStore`, to share limits between server processes |
+| `rateLimit.store` | in-memory | A `RateLimitStore`, to share limits between server processes. Keys are at most 128 characters |
 | `rateLimit.trustProxy` | `false` | Take the client IP from `X-Forwarded-For` / `X-Real-IP`. Enable only behind a proxy that overwrites those headers |
 | `sessionsSlug` | `'mobile-sessions'` | Slug of the added collection |
 | `revokeOnPasswordChange` | `true` | Revoke mobile sessions when the password changes |
@@ -214,7 +214,7 @@ curl -X POST https://cms.example.com/api/users/mobile/login \
 }
 ```
 
-`exp` is in seconds since the epoch. `device` is optional; it may contain `label`, `platform`, `deviceModel`, `osVersion` and `appVersion`.
+`exp` is in seconds since the epoch. `user` holds the fields that user may read under your access rules, as `GET /api/users/<id>` with their token would return them; if your rules do not let users read their own document, it holds only `id`, `email` and `collection`. `device` is optional; it may contain `label`, `platform`, `deviceModel`, `osVersion` and `appVersion`.
 
 ### Call your API
 
@@ -545,7 +545,9 @@ Sample apps in the GitHub repository (they are not part of the npm package):
 - **Access tokens** are HS256 JWTs with a short life. **Refresh tokens** are encrypted with AES-256-GCM. Their keys are derived separately with HKDF, so a mobile token is never accepted as a Payload token or the reverse.
 - **Nothing usable is stored server-side.** Session rows hold ids, counters, dates and device details.
 - **Rotation and reuse detection.** The previous refresh token works for 30 seconds, to cover lost responses and races. An older one revokes the session.
-- **Tokens are bound to their session row** by a random per-session id, so a reused database id cannot hand a session to an old token.
+- **Tokens are bound to their session row** by a random per-session id, so a reused database id cannot hand a session to an old token. This holds for refresh tokens and, since 0.2.1, for access tokens (checked on every request unless `checkSessionOnEachRequest` is `false`).
+- **A mobile token cannot be turned into a Payload token.** Payload's own `refresh-token` endpoint answers `403` to a mobile token.
+- **Login and refresh return only what the user may read.** Field-level `read` access on the user collection applies to the `user` in both responses.
 - **Passwords are checked by `payload.login`,** so Payload's account lockout applies.
 - **A mobile token is never an admin** for the plugin's collection.
 - **Generic errors.** Token failures all look the same.
@@ -562,11 +564,13 @@ To report a vulnerability, see [SECURITY.md](https://github.com/aaronksaunders/p
 ## Limitations
 
 - **Only Capacitor and Expo (React Native) have been run,** on simulators and emulators. No physical devices or release builds have been tried. The Expo example, with an `expo-secure-store` adapter, was run in Expo Go on an iOS 26.5 simulator and an Android 13 emulator: sign-in, notes, session restore, refresh and sign-out on both; token replay and remote revoke on iOS only. Other frameworks need their own storage adapter and are untested, as are native apps calling the HTTP endpoints directly.
-- **The default rate limiter is per process.** With several instances or serverless, provide `rateLimit.store`.
+- **The default rate limiter is per process.** With several instances or serverless, provide `rateLimit.store`. It holds at most 100,000 keys and drops the oldest first, so a flood of requests with different keys can push a counter out before its window ends.
 - **Several server processes** share no lock: concurrent refreshes are only serialized within one process. Between processes, the conditional update stops a double rotation and stops a refresh from undoing a revocation. This is tested by simulating separate processes inside one test run, not with several servers.
 - **Leave SQLite `transactionOptions` unset** (the default). With it set, a logout that arrives while a refresh is in progress fails with `SQLITE_BUSY`, and later refreshes in the same process can answer `401`.
 - **MongoDB with a replica set** can answer `500` when requests for the same session collide ([details](#databases)).
-- **Login rate limiting is per email** when no client IP is available (the default on Next.js). Set `rateLimit.trustProxy` behind a trusted proxy to limit per IP.
+- **Login rate limiting is per email** when no client IP is available (the default on Next.js). That slows down guessing one account's password, but not trying one password against many emails. Set `rateLimit.trustProxy` behind a trusted proxy to limit per IP.
+- **Payload's own login is not covered.** `POST /api/users/login` still exists on the collection and this plugin does not rate limit it; only Payload's account lockout (`maxLoginAttempts`) applies there. Limit it at your proxy or firewall.
+- **With `checkSessionOnEachRequest: false`** the session row is not read on normal requests. A logout, revoke or password change then only takes effect when the access token expires, and so does deleting the user: on a database that hands out the id of a deleted row again (SQLite does), a deleted user's access token could act as a new user who received the same id, until it expires. Keep the default unless you accept this.
 - A client that loses a refresh response and retries after the grace window has to sign in again.
 
 ## Development

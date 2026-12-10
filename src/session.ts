@@ -4,6 +4,7 @@ import { commitTransaction, initTransaction, killTransaction } from 'payload'
 import type { SessionState } from './refreshDecision.js'
 import type { ResolvedOptions } from './options.js'
 import { deriveKeys, resolveSecret, type MobileKeys } from './crypto/keys.js'
+import { bindingDigest } from './crypto/accessToken.js'
 
 export type SessionDoc = {
   id: string | number
@@ -112,4 +113,37 @@ export function sessionMatchesToken(doc: SessionDoc, tp: { b: string; u: string;
   const bindingOk = a.length === b.length && timingSafeEqual(a, b)
   const owner = sessionUserId(doc)
   return bindingOk && String(owner.id) === tp.u && owner.collection === tp.c
+}
+
+/** True only when the access token's `bnd` claim was issued for this exact session row. Constant-time. */
+export function sessionMatchesAccessToken(doc: SessionDoc, bnd: string): boolean {
+  if (typeof doc.bindingId !== 'string' || !doc.bindingId) return false
+  const a = Buffer.from(bindingDigest(doc.bindingId), 'utf8')
+  const b = Buffer.from(bnd, 'utf8')
+  return a.length === b.length && timingSafeEqual(a, b)
+}
+
+/**
+ * The user document as that user may read it: the collection's read access and field-level read access are
+ * applied, as on any REST read with their token. Used for the `user` in login and refresh responses.
+ * If the rules do not let users read their own document, only id, email and collection are returned.
+ */
+export async function userForResponse(payload: Payload, collectionSlug: string, user: Record<string, any>): Promise<Record<string, unknown>> {
+  const minimal = { id: user.id, email: user.email, collection: collectionSlug }
+  try {
+    const doc: any = await payload.findByID({
+      collection: collectionSlug as never,
+      id: user.id,
+      depth: 0,
+      overrideAccess: false,
+      user: { ...user, collection: collectionSlug, _strategy: 'mobile-jwt' },
+    } as never)
+    if (!doc) return minimal
+    const out = { ...doc }
+    delete out.sessions // Payload's own session ids are not for the client
+    delete out._strategy
+    return { ...out, collection: collectionSlug }
+  } catch {
+    return minimal
+  }
 }

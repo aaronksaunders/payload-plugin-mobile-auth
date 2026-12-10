@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.2.1
+
+Security release. Upgrade the server; nothing changes in the client and no app update is needed.
+
+**After upgrading, access tokens issued by 0.2.0 or earlier are refused once.** The app refreshes as it does for any expired access token (the included client does this by itself) and carries on. Refresh tokens are unchanged, so nobody is signed out.
+
+### Security
+
+- **Fixed: an access token could become valid again, or valid for another user, when a database id was reused.** An access token named its session only by id. SQLite hands the id of a deleted row out again, so within the access token's lifetime (15 minutes by default):
+  - after an admin deleted a session row and the same user signed in again, the old access token worked again;
+  - after a user was deleted, and a new user and their first session received the same ids, the deleted user's access token signed in as the new user.
+
+  Access tokens now carry a digest of the session's random binding id and are checked against the row on every request, as refresh tokens already were. Affects 0.1.0 to 0.2.0 on SQLite. PostgreSQL and MongoDB do not reuse ids. With `checkSessionOnEachRequest: false` the session row is not read at all, so this check does not run: see the README
+- **Fixed: a mobile access token could be exchanged for a Payload token.** Payload's own `POST /api/<collection>/refresh-token` accepted a mobile Bearer token. With `auth.useSessions: false` on the collection it returned a Payload JWT that was not tied to the mobile session: it kept working after the session was revoked and could renew itself. With sessions on (the default) the request failed with a `500`. Both now answer `403`
+- **Fixed: login and refresh returned fields the user is not allowed to read.** The `user` in both responses was read with access control off, so a field with field-level `read` access (for example an admin-only note on the user) was sent to the app. `user` is now read with the user's own access: the same fields as `GET /api/<collection>/<id>` with their token. If your rules do not let users read their own document, `user` contains only `id`, `email` and `collection`
+- **Fixed: rate-limit memory could be filled.** The login limit is keyed by the email from the request body, of any length, and the in-memory store only removed expired entries once it held 10,000 keys. Keys longer than 128 characters are now replaced by a digest (also for a custom `rateLimit.store`), expired entries are removed about once per window, and the in-memory store holds at most 100,000 keys
+- Documented, not changed: without a trusted client IP (the default on Next.js) the login limit is per email, so it does not slow down an attacker who tries one password against many emails, and Payload's own `/api/<collection>/login` is not covered by this plugin's rate limit. See "Limitations" in the README
+
+### Tests
+
+- A regression test for each fix above (`test/security-0.2.1.test.ts`), run on SQLite, PostgreSQL and MongoDB
+
 ## 0.2.0
 
 ### BREAKING: the Capacitor adapters are no longer part of the package

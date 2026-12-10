@@ -1,8 +1,18 @@
+import { createHash } from 'node:crypto'
 import { jwtVerify, SignJWT } from 'jose'
 
 export const AUDIENCE = 'payload-mobile'
 
-export type AccessClaims = { sub: string; col: string; sid: string }
+/**
+ * `bnd` ties the token to one session row: a digest of that row's bindingId. Database ids can be reused after a
+ * delete (SQLite does), so the id alone does not say which row, or which user, a token was issued for.
+ */
+export type AccessClaims = { sub: string; col: string; sid: string; bnd: string }
+
+/** What goes into `bnd`: a one-way digest, so the bindingId itself never leaves the server in readable form. */
+export function bindingDigest(bindingId: string): string {
+  return createHash('sha256').update(`mobile-auth/access-binding:${bindingId}`).digest('base64url').slice(0, 22)
+}
 
 export async function signAccessToken(
   key: Uint8Array,
@@ -11,7 +21,7 @@ export async function signAccessToken(
 ): Promise<{ token: string; exp: number }> {
   const iat = Math.floor(opts.nowMs / 1000)
   const exp = iat + opts.ttlSeconds
-  const token = await new SignJWT({ col: claims.col, sid: claims.sid })
+  const token = await new SignJWT({ col: claims.col, sid: claims.sid, bnd: claims.bnd })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(claims.sub)
     .setAudience(AUDIENCE)
@@ -22,7 +32,7 @@ export async function signAccessToken(
   return { token, exp }
 }
 
-/** Throws on any failure (signature, aud, iss, exp, shape). */
+/** Throws on any failure (signature, aud, iss, exp, shape). A token without `bnd` (issued before 0.2.1) is a failure. */
 export async function verifyAccessToken(
   key: Uint8Array,
   token: string,
@@ -34,8 +44,8 @@ export async function verifyAccessToken(
     issuer: opts.issuer,
     currentDate: new Date(opts.nowMs),
   })
-  if (typeof payload.sub !== 'string' || typeof payload.col !== 'string' || typeof payload.sid !== 'string' || typeof payload.exp !== 'number') {
+  if (typeof payload.sub !== 'string' || typeof payload.col !== 'string' || typeof payload.sid !== 'string' || typeof payload.bnd !== 'string' || !payload.bnd || typeof payload.exp !== 'number') {
     throw new Error('bad claims')
   }
-  return { sub: payload.sub, col: payload.col, sid: payload.sid, exp: payload.exp }
+  return { sub: payload.sub, col: payload.col, sid: payload.sid, bnd: payload.bnd, exp: payload.exp }
 }
