@@ -19,7 +19,7 @@ A small notes app (Expo SDK 58, React Native) that signs in to Payload with [`pa
 
 | Tool | Version |
 | --- | --- |
-| Node.js | 22.13 or later (tested with 22.19). Payload 3.95, which gets installed alongside the plugin, warns unless Node is `^22.23.5`, `^24.22.3` or `>=26.13.1` |
+| Node.js | 22.13 or later (tested with 22.19) |
 | pnpm | 10 (tested with 10.17.1) |
 | iOS | macOS with Xcode and an iOS simulator, or a phone with Expo Go |
 | Android | Android Studio with an emulator, or a phone with Expo Go |

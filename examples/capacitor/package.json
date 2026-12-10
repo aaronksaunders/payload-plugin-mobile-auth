@@ -24,7 +24,7 @@
     "@capacitor/device": "9.0.2",
     "@capacitor/ios": "9.1.1",
     "lucide-react": "^0.468.0",
-    "payload-plugin-mobile-auth": "^0.1.2",
+    "payload-plugin-mobile-auth": "^0.2.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

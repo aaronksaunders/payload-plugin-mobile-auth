@@ -19,7 +19,7 @@ A small notes app (Capacitor 9, React, Vite) that signs in to Payload with [`pay
 
 | Tool | Version |
 | --- | --- |
-| Node.js | **24 or later** for this app (the Capacitor 9 CLI refuses older versions). Payload 3.95, which gets installed alongside the plugin, warns unless Node is `^22.23.5`, `^24.22.3` or `>=26.13.1`, so 24.22.3 or later satisfies both |
+| Node.js | **24 or later** for this app (the Capacitor 9 CLI refuses older versions) |
 | pnpm | 10 (tested with 10.17.1) |
 | iOS | macOS with Xcode (tested with Xcode 27.2). The app targets iOS 16 or later. Swift Package Manager is used, so no CocoaPods |
 | Android | Android Studio with SDK 37 and JDK 21. The app needs Android 8.0 (API 26) or later |
