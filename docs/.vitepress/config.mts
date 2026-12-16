@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 
@@ -7,19 +8,36 @@ import { withMermaid } from 'vitepress-plugin-mermaid'
  */
 const base = process.env.DOCS_BASE ?? '/payload-plugin-mobile-auth/'
 
+/** Social previews need absolute URLs, so these always point at the published site. */
+const siteUrl = 'https://aaronksaunders.github.io/payload-plugin-mobile-auth/'
+const ogImage = `${siteUrl}og-image.png`
+const description =
+  'Payload CMS 3 plugin: long-lived, revocable mobile sign-in with rotating refresh tokens and reuse detection.'
+const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'))
+
 export default withMermaid(
   defineConfig({
     title: 'Mobile Auth',
-    description:
-      'Payload CMS 3 plugin: long-lived, revocable mobile sign-in with rotating refresh tokens and reuse detection.',
+    description,
     base,
     cleanUrls: true,
     lastUpdated: true,
     ignoreDeadLinks: [/^https?:\/\/localhost/],
     head: [
       ['meta', { name: 'theme-color', content: '#0f2744' }],
-      ['meta', { name: 'og:type', content: 'website' }],
-      ['meta', { name: 'og:title', content: 'Payload Mobile Auth Plugin' }],
+      ['meta', { property: 'og:type', content: 'website' }],
+      ['meta', { property: 'og:site_name', content: 'Payload Mobile Auth' }],
+      ['meta', { property: 'og:title', content: 'Payload Mobile Auth Plugin' }],
+      ['meta', { property: 'og:description', content: description }],
+      ['meta', { property: 'og:url', content: siteUrl }],
+      ['meta', { property: 'og:image', content: ogImage }],
+      ['meta', { property: 'og:image:width', content: '1200' }],
+      ['meta', { property: 'og:image:height', content: '630' }],
+      ['meta', { property: 'og:image:alt', content: 'Mobile Auth: a Payload CMS 3 plugin. Stay signed in. Lose a token, lose nothing. Shown with the sign-in and token-refresh screens of the demo app.' }],
+      ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+      ['meta', { name: 'twitter:title', content: 'Payload Mobile Auth Plugin' }],
+      ['meta', { name: 'twitter:description', content: description }],
+      ['meta', { name: 'twitter:image', content: ogImage }],
     ],
     themeConfig: {
       siteTitle: 'Mobile Auth',
@@ -29,7 +47,7 @@ export default withMermaid(
         { text: 'Security', link: '/security/' },
         { text: 'API', link: '/api/' },
         {
-          text: '0.2.1',
+          text: version,
           items: [
             { text: 'Changelog', link: '/changelog' },
             { text: 'Payload 4 migration', link: '/migration' },
