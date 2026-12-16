@@ -1,7 +1,7 @@
 # Plugin
 
 ```ts
-import { mobileAuth } from 'payload-plugin-mobile-auth'
+import { mobileAuth } from '@clearlyinnovative/payload-plugin-mobile-auth'
 
 mobileAuth(options?: MobileAuthOptions): Plugin
 ```

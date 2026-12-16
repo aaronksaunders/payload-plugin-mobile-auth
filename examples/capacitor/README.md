@@ -1,6 +1,6 @@
 # Capacitor example
 
-A small notes app (Capacitor 9, React, Vite) that signs in to Payload with [`payload-plugin-mobile-auth`](https://www.npmjs.com/package/payload-plugin-mobile-auth), installed from npm.
+A small notes app (Capacitor 9, React, Vite) that signs in to Payload with [`@clearlyinnovative/payload-plugin-mobile-auth`](https://www.npmjs.com/package/@clearlyinnovative/payload-plugin-mobile-auth), installed from npm.
 
 **Watch the walkthrough:** https://youtu.be/oAGkUhTJlA0
 
@@ -149,7 +149,7 @@ const ownerOnly: Access = ({ req: { user } }) => {
 ### Client: [`src/lib/client.ts`](./src/lib/client.ts)
 
 ```ts
-import { createMobileAuthClient } from 'payload-plugin-mobile-auth/client'
+import { createMobileAuthClient } from '@clearlyinnovative/payload-plugin-mobile-auth/client'
 import { capacitorDeviceInfo, capacitorOnResume, capacitorSecureStorage } from './capacitor'
 
 export const client = createMobileAuthClient({
@@ -259,7 +259,7 @@ The same Capacitor demo app, in the plugin's development repository, was also ru
 ## Links
 
 - [Plugin documentation](https://aaronksaunders.github.io/payload-plugin-mobile-auth/)
-- [npm package](https://www.npmjs.com/package/payload-plugin-mobile-auth)
+- [npm package](https://www.npmjs.com/package/@clearlyinnovative/payload-plugin-mobile-auth)
 - [Expo example](../expo)
 - [Video walkthrough](https://youtu.be/oAGkUhTJlA0)
 - [Capacitor docs](https://capacitorjs.com/docs)

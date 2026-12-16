@@ -6,7 +6,7 @@ import { useConfig, useSelection } from '@payloadcms/ui'
 /**
  * List-view bulk action for the mobile-sessions collection: revokes the selected rows (reason 'admin')
  * through POST /api/{slug}/revoke, then reloads the list. Register via
- * admin.components.beforeListTable: ['payload-plugin-mobile-auth/admin#RevokeSelectedButton'].
+ * admin.components.beforeListTable: ['@clearlyinnovative/payload-plugin-mobile-auth/admin#RevokeSelectedButton'].
  */
 export function RevokeSelectedButton() {
   const { selected } = useSelection()

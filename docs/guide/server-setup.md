@@ -7,7 +7,7 @@
 ```ts
 // payload.config.ts
 import { buildConfig } from 'payload'
-import { mobileAuth } from 'payload-plugin-mobile-auth'
+import { mobileAuth } from '@clearlyinnovative/payload-plugin-mobile-auth'
 
 export default buildConfig({
   // ...your db, secret, etc.

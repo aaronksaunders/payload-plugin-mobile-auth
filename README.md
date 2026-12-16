@@ -1,4 +1,4 @@
-# payload-plugin-mobile-auth
+# @clearlyinnovative/payload-plugin-mobile-auth
 
 **Secure mobile auth for Payload CMS. Works with any mobile app.**
 
@@ -24,17 +24,19 @@ A Payload 3 plugin that gives mobile apps long-lived, revocable sign-in with rot
 ## Installation
 
 ```sh
-pnpm add payload-plugin-mobile-auth
+pnpm add @clearlyinnovative/payload-plugin-mobile-auth
 ```
 
 Requires `payload` 3.94 or later. Runs on SQLite, PostgreSQL and MongoDB.
+
+> Until 0.2.1 this package was published as `payload-plugin-mobile-auth`. To move, see [0.3.0 in the changelog](CHANGELOG.md#030).
 
 ## Basic usage
 
 ```ts
 // payload.config.ts
 import { buildConfig } from 'payload'
-import { mobileAuth } from 'payload-plugin-mobile-auth'
+import { mobileAuth } from '@clearlyinnovative/payload-plugin-mobile-auth'
 
 export default buildConfig({
   // ...
@@ -52,7 +54,7 @@ Then run `npx payload generate:types` and `npx payload generate:importmap`. App 
 In your app:
 
 ```ts
-import { createMobileAuthClient } from 'payload-plugin-mobile-auth/client'
+import { createMobileAuthClient } from '@clearlyinnovative/payload-plugin-mobile-auth/client'
 
 export const auth = createMobileAuthClient({ baseUrl: 'https://cms.example.com', storage: mySecureStorage })
 

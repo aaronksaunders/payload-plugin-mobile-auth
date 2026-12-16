@@ -1,7 +1,7 @@
 # Client
 
 ```ts
-import { createMobileAuthClient } from 'payload-plugin-mobile-auth/client'
+import { createMobileAuthClient } from '@clearlyinnovative/payload-plugin-mobile-auth/client'
 
 createMobileAuthClient(options: MobileAuthClientOptions): MobileAuthClient
 ```

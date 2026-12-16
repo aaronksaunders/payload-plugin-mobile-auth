@@ -1,6 +1,6 @@
 # Expo example
 
-A small notes app (Expo SDK 58, React Native) that signs in to Payload with [`payload-plugin-mobile-auth`](https://www.npmjs.com/package/payload-plugin-mobile-auth), installed from npm. It runs in Expo Go, so no native build is needed.
+A small notes app (Expo SDK 58, React Native) that signs in to Payload with [`@clearlyinnovative/payload-plugin-mobile-auth`](https://www.npmjs.com/package/@clearlyinnovative/payload-plugin-mobile-auth), installed from npm. It runs in Expo Go, so no native build is needed.
 
 **Watch the walkthrough:** https://youtu.be/oAGkUhTJlA0
 
@@ -128,7 +128,7 @@ const ownerOnly: Access = ({ req: { user } }) => {
 ### Client: [`src/lib/client.ts`](./src/lib/client.ts)
 
 ```ts
-import { createMobileAuthClient } from 'payload-plugin-mobile-auth/client'
+import { createMobileAuthClient } from '@clearlyinnovative/payload-plugin-mobile-auth/client'
 import { expoSecureStorage } from './secureStorage'
 
 export const client = createMobileAuthClient({
@@ -148,7 +148,7 @@ The package is framework-neutral and ships no adapters. For Expo this is all it 
 
 ```ts
 import * as SecureStore from 'expo-secure-store'
-import type { TokenStorage } from 'payload-plugin-mobile-auth/client'
+import type { TokenStorage } from '@clearlyinnovative/payload-plugin-mobile-auth/client'
 
 export function expoSecureStorage({ prefix = 'mobileAuth_' }: { prefix?: string } = {}): TokenStorage {
   const options: SecureStore.SecureStoreOptions = {
@@ -243,7 +243,7 @@ There is no web version: `expo-secure-store` works on iOS and Android only.
 ## Links
 
 - [Plugin documentation](https://aaronksaunders.github.io/payload-plugin-mobile-auth/)
-- [npm package](https://www.npmjs.com/package/payload-plugin-mobile-auth)
+- [npm package](https://www.npmjs.com/package/@clearlyinnovative/payload-plugin-mobile-auth)
 - [Capacitor example](../capacitor)
 - [Video walkthrough](https://youtu.be/oAGkUhTJlA0)
 - [Expo docs](https://docs.expo.dev/)

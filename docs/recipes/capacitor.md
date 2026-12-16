@@ -5,7 +5,7 @@ The Capacitor 9 CLI (`npx cap ...`) needs Node.js 24 or later.
 The package has no built-in Capacitor adapter, but the example app has one in a single file. Install the package, a third-party secure storage plugin and the two Capacitor plugins the adapter uses:
 
 ```sh
-npm install payload-plugin-mobile-auth @aparajita/capacitor-secure-storage @capacitor/app @capacitor/device
+npm install @clearlyinnovative/payload-plugin-mobile-auth @aparajita/capacitor-secure-storage @capacitor/app @capacitor/device
 npx cap sync
 ```
 
@@ -13,7 +13,7 @@ Copy [`capacitor.ts`](https://github.com/aaronksaunders/payload-plugin-mobile-au
 
 ```ts
 // auth.ts
-import { createMobileAuthClient } from 'payload-plugin-mobile-auth/client'
+import { createMobileAuthClient } from '@clearlyinnovative/payload-plugin-mobile-auth/client'
 import { capacitorDeviceInfo, capacitorOnResume, capacitorSecureStorage } from './capacitor'
 
 export const auth = createMobileAuthClient({

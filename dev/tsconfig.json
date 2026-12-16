@@ -10,9 +10,9 @@
     "baseUrl": ".",
     "paths": {
       "@payload-config": ["./payload.config.ts"],
-      "payload-plugin-mobile-auth": ["../src/index.ts"],
-      "payload-plugin-mobile-auth/client": ["../src/exports/client.ts"],
-      "payload-plugin-mobile-auth/admin": ["../src/exports/admin.ts"]
+      "@clearlyinnovative/payload-plugin-mobile-auth": ["../src/index.ts"],
+      "@clearlyinnovative/payload-plugin-mobile-auth/client": ["../src/exports/client.ts"],
+      "@clearlyinnovative/payload-plugin-mobile-auth/admin": ["../src/exports/admin.ts"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],

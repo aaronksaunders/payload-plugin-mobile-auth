@@ -1,10 +1,14 @@
 # Install
 
 ```sh
-pnpm add payload-plugin-mobile-auth
+pnpm add @clearlyinnovative/payload-plugin-mobile-auth
 ```
 
 `npm install` and `yarn add` work too.
+
+::: tip Moving from `payload-plugin-mobile-auth`?
+Until 0.2.1 the package was published without a scope. See [0.3.0 in the changelog](/changelog#_0-3-0) for the three steps.
+:::
 
 Install it on your server and, if you use the [JavaScript client](/guide/client), in your mobile app. The server needs `payload` 3.94 or later, which a Payload project already has. It is an optional peer dependency, so a mobile app does not download Payload: it gets only this package and `jose`.
 

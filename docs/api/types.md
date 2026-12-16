@@ -3,7 +3,7 @@
 ## Server
 
 ```ts
-import type { MobileAuthOptions, RateLimitStore, RefreshDecision, SessionState } from 'payload-plugin-mobile-auth'
+import type { MobileAuthOptions, RateLimitStore, RefreshDecision, SessionState } from '@clearlyinnovative/payload-plugin-mobile-auth'
 ```
 
 ### MobileAuthOptions
@@ -64,7 +64,7 @@ export type RefreshDecision = 'rotate' | 'grace' | 'revoke' | 'reject'
 ## Client
 
 ```ts
-import type { TokenStorage, DeviceInfo, MobileAuthClientOptions, MobileAuthEvent, MobileAuthState, MobileAuthClient, SignedOutReason } from 'payload-plugin-mobile-auth/client'
+import type { TokenStorage, DeviceInfo, MobileAuthClientOptions, MobileAuthEvent, MobileAuthState, MobileAuthClient, SignedOutReason } from '@clearlyinnovative/payload-plugin-mobile-auth/client'
 ```
 
 ```ts

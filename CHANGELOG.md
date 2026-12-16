@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.0
+
+### BREAKING: the package is now `@clearlyinnovative/payload-plugin-mobile-auth`
+
+The code is the same as 0.2.1; only the package name changed. `payload-plugin-mobile-auth` is deprecated and gets no further releases.
+
+To move:
+
+1. Swap the package:
+
+   ```sh
+   pnpm remove payload-plugin-mobile-auth
+   pnpm add @clearlyinnovative/payload-plugin-mobile-auth
+   ```
+
+2. Change every import from `'payload-plugin-mobile-auth'`, `'payload-plugin-mobile-auth/client'` and `'payload-plugin-mobile-auth/admin'` to the same path under `@clearlyinnovative/`.
+3. Regenerate the admin import map: `npx payload generate:importmap` (or start the dev server once). The sessions list's **Revoke selected** button is now registered as `@clearlyinnovative/payload-plugin-mobile-auth/admin#RevokeSelectedButton`; with an old import map the button is missing from the admin panel.
+
+Stored sessions, refresh tokens and access tokens keep working: nobody is signed out and no app release is needed for the server change. Apps that use the client update the import when they next ship.
+
 ## 0.2.1
 
 Security release. Upgrade the server; nothing changes in the client and no app update is needed.
