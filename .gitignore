@@ -15,3 +15,7 @@ next-env.d.ts
 
 .DS_Store
 dev/payload-types.ts
+
+# docs site
+docs/.vitepress/dist
+docs/.vitepress/cache

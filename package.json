@@ -23,7 +23,7 @@
     "type": "git",
     "url": "git+https://github.com/aaronksaunders/payload-plugin-mobile-auth.git"
   },
-  "homepage": "https://github.com/aaronksaunders/payload-plugin-mobile-auth#readme",
+  "homepage": "https://aaronksaunders.github.io/payload-plugin-mobile-auth/",
   "bugs": {
     "url": "https://github.com/aaronksaunders/payload-plugin-mobile-auth/issues"
   },
@@ -61,7 +61,10 @@
     "seed": "tsx --env-file=dev/.env dev/seed.ts",
     "typecheck": "tsc -p tsconfig.json && tsc -p dev/tsconfig.json",
     "test": "vitest run --dir test",
-    "prepublishOnly": "pnpm build && pnpm test"
+    "prepublishOnly": "pnpm build && pnpm test",
+    "docs:dev": "DOCS_BASE=/ vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "DOCS_BASE=/ vitepress preview docs"
   },
   "dependencies": {
     "jose": "^6.0.0"
@@ -95,6 +98,7 @@
     "@types/react-dom": "19.1.6",
     "cross-env": "^7.0.3",
     "graphql": "^16.8.1",
+    "mermaid": "^11.17.2",
     "next": "15.4.11",
     "payload": "3.94.2",
     "react": "19.1.10",
@@ -102,6 +106,8 @@
     "rimraf": "^6.0.1",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0",
+    "vitepress": "^1.6.4",
+    "vitepress-plugin-mermaid": "^2.0.17",
     "vitest": "^3.2.0"
   },
   "engines": {

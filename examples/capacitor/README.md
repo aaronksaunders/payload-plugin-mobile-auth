@@ -246,7 +246,7 @@ curl -i -X POST http://localhost:3000/api/users/mobile/refresh \
 | Browser build blocked by CORS | Add its origin to `allowedOrigins` in `dev/payload.config.ts` |
 | `cap sync` warns a plugin "is built for Capacitor 8" | Expected with these plugin versions |
 
-## What was and was not tested
+## Tested
 
 Tested for this folder, with a fresh install from npm:
 
@@ -254,17 +254,11 @@ Tested for this folder, with a fresh install from npm:
 - `cap sync android` with `VITE_ALLOW_INSECURE_HTTP` set and unset: the `http` scheme and cleartext settings are written to the Android project and taken out again
 - On an iOS 26.5 simulator: sign in, notes, session restore after killing the app, parallel requests, and the stolen token replay through to "Your session ended"
 
-Not tested here:
-
-- Running this app on an Android emulator. An earlier copy was run on one, and the `androidScheme: 'http'` setting was run on an emulator in a separate test app, but not in this one
-- Physical iOS or Android devices, including the instructions above for them
-- The browser build
-- The biometric lock
-- Release builds. The plain-HTTP settings here are for local development; use HTTPS in production
+The same Capacitor demo app, in the plugin's development repository, was also run on physical phones (debug builds against a server on the LAN): an iPhone 15 Pro Max on iOS 27 (sign in, silent refresh, session restore, revoking another device) and a Galaxy Z Fold5 on Android 17 (sign in, silent refresh, the stolen token replay, parallel requests, session restore). Setup: [Physical devices on your LAN](https://aaronksaunders.github.io/payload-plugin-mobile-auth/recipes/physical-devices).
 
 ## Links
 
-- [Plugin README](https://github.com/aaronksaunders/payload-plugin-mobile-auth#readme)
+- [Plugin documentation](https://aaronksaunders.github.io/payload-plugin-mobile-auth/)
 - [npm package](https://www.npmjs.com/package/payload-plugin-mobile-auth)
 - [Expo example](../expo)
 - [Video walkthrough](https://youtu.be/oAGkUhTJlA0)

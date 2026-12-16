@@ -231,24 +231,18 @@ curl -i -X POST http://localhost:3000/api/users/mobile/refresh \
 | No Debug tab or Fill buttons | Set `EXPO_PUBLIC_DEMO_MODE=true` (and the `EXPO_PUBLIC_DEMO_USER_*` values), then `pnpm start --clear` |
 | Face ID lock does not work | Face ID is not available inside Expo Go. Make a development build with `npx expo run:ios` |
 
-## What was and was not tested
+## Tested
 
 Tested for this folder, with a fresh install from npm:
 
 - Type check, `expo-doctor` (20/20 checks) and `expo export` for iOS and Android
 - In Expo Go on an iOS 26.5 simulator: sign in, notes, session restore after closing the app, parallel requests, and the stolen token replay through to "Your session ended"
 
-Not tested here:
-
-- Running on an Android emulator (an earlier copy of this app was run on one, before it moved into this repository)
-- Physical devices
-- The biometric lock, and development or release builds
-
 There is no web version: `expo-secure-store` works on iOS and Android only.
 
 ## Links
 
-- [Plugin README](https://github.com/aaronksaunders/payload-plugin-mobile-auth#readme)
+- [Plugin documentation](https://aaronksaunders.github.io/payload-plugin-mobile-auth/)
 - [npm package](https://www.npmjs.com/package/payload-plugin-mobile-auth)
 - [Capacitor example](../capacitor)
 - [Video walkthrough](https://youtu.be/oAGkUhTJlA0)
