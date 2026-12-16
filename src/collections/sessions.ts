@@ -17,7 +17,7 @@ export function buildSessionsCollection(slug: string, authCollections: string[],
     admin: {
       useAsTitle: 'label',
       defaultColumns: ['user', 'label', 'platform', 'createdAt', 'refreshedAt', 'status', 'revokedReason'],
-      components: { beforeListTable: ['payload-plugin-mobile-auth/admin#RevokeSelectedButton'] },
+      components: { beforeListTable: ['@clearlyinnovative/payload-plugin-mobile-auth/admin#RevokeSelectedButton'] },
     },
     endpoints: opts ? [buildAdminRevokeEndpoint(opts)] : [],
     access: { read: admin, update: admin, delete: admin, create: () => false },

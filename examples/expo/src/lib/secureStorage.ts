@@ -1,5 +1,5 @@
 import * as SecureStore from 'expo-secure-store'
-import type { TokenStorage } from 'payload-plugin-mobile-auth/client'
+import type { TokenStorage } from '@clearlyinnovative/payload-plugin-mobile-auth/client'
 
 /**
  * TokenStorage backed by the iOS Keychain and the Android Keystore.

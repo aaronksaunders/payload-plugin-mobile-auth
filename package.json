@@ -1,6 +1,6 @@
 {
-  "name": "payload-plugin-mobile-auth",
-  "version": "0.2.1",
+  "name": "@clearlyinnovative/payload-plugin-mobile-auth",
+  "version": "0.3.0",
   "description": "Secure mobile auth for Payload CMS. Works with any mobile app.",
   "license": "MIT",
   "author": "Aaron Saunders",

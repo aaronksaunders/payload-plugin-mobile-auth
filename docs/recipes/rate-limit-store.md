@@ -5,7 +5,7 @@ The default rate limiter keeps its counters in memory, per server process. With 
 A rate limit store has one method:
 
 ```ts
-import type { RateLimitStore } from 'payload-plugin-mobile-auth'
+import type { RateLimitStore } from '@clearlyinnovative/payload-plugin-mobile-auth'
 
 const store: RateLimitStore = {
   // Record one hit; return the count in the current window and when it ends (ms since epoch).

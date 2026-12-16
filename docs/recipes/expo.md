@@ -3,7 +3,7 @@
 The package has no built-in Expo adapter, but one is only a few lines on top of `expo-secure-store`. Install the package, the storage module and the two Expo modules used for device details:
 
 ```sh
-npm install payload-plugin-mobile-auth
+npm install @clearlyinnovative/payload-plugin-mobile-auth
 npx expo install expo-secure-store expo-device expo-constants
 ```
 
@@ -12,7 +12,7 @@ Add the storage adapter to your app:
 ```ts
 // secureStorage.ts
 import * as SecureStore from 'expo-secure-store'
-import type { TokenStorage } from 'payload-plugin-mobile-auth/client'
+import type { TokenStorage } from '@clearlyinnovative/payload-plugin-mobile-auth/client'
 
 // SecureStore keys may only contain letters, digits, ".", "-" and "_".
 export function expoSecureStorage({ prefix = 'mobileAuth_' }: { prefix?: string } = {}): TokenStorage {
@@ -35,7 +35,7 @@ Then create the client:
 import Constants from 'expo-constants'
 import * as Device from 'expo-device'
 import { AppState, Platform } from 'react-native'
-import { createMobileAuthClient, type DeviceInfo } from 'payload-plugin-mobile-auth/client'
+import { createMobileAuthClient, type DeviceInfo } from '@clearlyinnovative/payload-plugin-mobile-auth/client'
 import { expoSecureStorage } from './secureStorage'
 
 // In development, the Android emulator reaches your computer at 10.0.2.2; the iOS simulator uses localhost.

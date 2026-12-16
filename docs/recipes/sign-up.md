@@ -23,7 +23,7 @@ Payload denies anonymous creates unless you allow them, so sign-up means changin
 // collections/signup.ts
 import { APIError, ValidationError } from 'payload'
 import type { Access, CollectionBeforeOperationHook, PayloadRequest } from 'payload'
-import { MemoryRateLimitStore } from 'payload-plugin-mobile-auth'
+import { MemoryRateLimitStore } from '@clearlyinnovative/payload-plugin-mobile-auth'
 
 const SIGNUP_ENABLED = process.env.PUBLIC_SIGNUP === 'true'
 const MIN_PASSWORD = 10

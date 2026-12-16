@@ -1,9 +1,9 @@
 # JavaScript client
 
-`payload-plugin-mobile-auth/client` handles storage, refresh and retry for you. It has no framework dependency. You give it a storage adapter for the refresh token:
+`@clearlyinnovative/payload-plugin-mobile-auth/client` handles storage, refresh and retry for you. It has no framework dependency. You give it a storage adapter for the refresh token:
 
 ```ts
-import { createMobileAuthClient, type TokenStorage } from 'payload-plugin-mobile-auth/client'
+import { createMobileAuthClient, type TokenStorage } from '@clearlyinnovative/payload-plugin-mobile-auth/client'
 
 const storage: TokenStorage = {
   get: async (key) => mySecureStore.get(key), // return null when missing

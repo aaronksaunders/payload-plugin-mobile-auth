@@ -1,4 +1,4 @@
-import { createMobileAuthClient } from 'payload-plugin-mobile-auth/client'
+import { createMobileAuthClient } from '@clearlyinnovative/payload-plugin-mobile-auth/client'
 import { capacitorDeviceInfo, capacitorOnResume, capacitorSecureStorage } from './capacitor'
 import { ALLOW_INSECURE_HTTP, API_URL, DEMO_MODE, REFRESH_LEEWAY_SECONDS } from './config'
 

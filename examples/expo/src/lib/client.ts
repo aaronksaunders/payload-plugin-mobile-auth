@@ -1,7 +1,7 @@
 import { AppState, Platform } from 'react-native'
 import Constants from 'expo-constants'
 import * as Device from 'expo-device'
-import { createMobileAuthClient, type DeviceInfo } from 'payload-plugin-mobile-auth/client'
+import { createMobileAuthClient, type DeviceInfo } from '@clearlyinnovative/payload-plugin-mobile-auth/client'
 import { ALLOW_INSECURE_HTTP, API_URL, DEMO_MODE, REFRESH_LEEWAY_SECONDS } from './config'
 import { expoSecureStorage } from './secureStorage'
 

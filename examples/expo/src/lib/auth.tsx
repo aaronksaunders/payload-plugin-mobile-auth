@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import type { MobileAuthEvent, MobileAuthState, SignedOutReason } from 'payload-plugin-mobile-auth/client'
+import type { MobileAuthEvent, MobileAuthState, SignedOutReason } from '@clearlyinnovative/payload-plugin-mobile-auth/client'
 import { client } from './client'
 
 export interface LogEntry {
