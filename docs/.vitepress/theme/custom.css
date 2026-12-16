@@ -91,3 +91,45 @@
   font-size: 0.85rem;
   color: var(--vp-c-text-2);
 }
+
+/* Phone screenshot gallery on the home page */
+.app-shots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0 2rem;
+}
+
+.app-shots figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.app-shots img {
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--vp-c-divider);
+  box-shadow: 0 6px 18px rgba(15, 39, 68, 0.18);
+}
+
+.app-shots figcaption {
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: var(--vp-c-text-2);
+}
+
+.app-shots figcaption strong {
+  display: block;
+  color: var(--vp-c-text-1);
+  font-size: 0.92rem;
+}
+
+@media (max-width: 860px) {
+  .app-shots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 520px) {
+  .app-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

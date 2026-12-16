@@ -25,12 +25,43 @@ features:
     details: Plain JSON over HTTP with a Bearer header. A small JavaScript client handles storage, refresh and retry, with adapters for Capacitor and Expo.
 ---
 
+<script setup>
+import { withBase } from 'vitepress'
+</script>
+
 <div class="doc-stat-grid">
   <div class="doc-stat"><strong>Payload 3</strong><span>Built for 3.94+</span></div>
   <div class="doc-stat"><strong>3</strong><span>Package entry points</span></div>
   <div class="doc-stat"><strong>HS256 + AES-GCM</strong><span>Access and refresh tokens</span></div>
   <div class="doc-stat"><strong>SQLite · Postgres · MongoDB</strong><span>Databases</span></div>
   <div class="doc-stat"><strong>MIT</strong><span>License</span></div>
+</div>
+
+## See it on a phone
+
+The demo app on a Galaxy Z Fold5 (Android 17), talking to a Payload backend with the plugin.
+
+<div class="app-shots">
+  <figure>
+    <img :src="withBase('/screenshots/sign-in.png')" alt="Sign in screen: email and password fields, Sign in and Create an account buttons" />
+    <figcaption><strong>Sign in</strong>Email and password once; the device stays signed in</figcaption>
+  </figure>
+  <figure>
+    <img :src="withBase('/screenshots/create-account.png')" alt="Create account screen: email and password fields, Create account button" />
+    <figcaption><strong>Create an account</strong>Optional public sign-up, then the mobile login</figcaption>
+  </figure>
+  <figure>
+    <img :src="withBase('/screenshots/notes.png')" alt="Notes list for alice, loaded with a Bearer access token" />
+    <figcaption><strong>Protected data</strong>Notes load behind a Bearer access token</figcaption>
+  </figure>
+  <figure>
+    <img :src="withBase('/screenshots/silent-refresh.png')" alt="Debug panel: access token gauge at 33.5 seconds left, 2 refreshes, session id 2" />
+    <figcaption><strong>Silent refresh</strong>The token rotates before it expires, no sign-in screen</figcaption>
+  </figure>
+  <figure>
+    <img :src="withBase('/screenshots/session-ended.png')" alt="Your session ended screen after a replayed refresh token was rejected" />
+    <figcaption><strong>Replay detected</strong>A stolen, replayed token ends the session</figcaption>
+  </figure>
 </div>
 
 ## How it works
